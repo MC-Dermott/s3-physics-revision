@@ -15,5 +15,6 @@ window.GAPS = [
   {id:"chain", unit:"Electricity", title:"Explain the whole switching chain", tip:"Light or temperature → resistance → voltage → transistor → output.", from:[["Electronics", ["Switching Circuits"]]]},
   {id:"weight-pressure", unit:"Gases and Heat", title:"Pressure needs a force, not a mass", tip:"Work out the weight (w = mg) first, then P = F/A.", from:[["Pressure", ["Weight then Pressure", "Area Units"]]]},
   {id:"particles", unit:"Gases and Heat", title:"Explain with particles", tip:"Say what happens to the speed, then the hits on the walls (how often and how hard), then the pressure.", from:[["Gases", ["Kinetic Model"]]]},
+  {id:"gradient", unit:"Skills", title:"Gradient is change in y over change in x", tip:"Pick two points on the line. Take away the first from the second, then divide the change in y by the change in x.", from:[["Gradients", ["Gradient from Two Points", "Gradient from a Graph", "Gradient of a Best-Fit Line", "Line Not Through the Origin"]]]},
   {id:"lightyear", unit:"Space", title:"A light year is a distance", tip:"It is how far light goes in one year, not a length of time.", from:[["Light Years", []]]},
 ];

@@ -30,7 +30,7 @@ from core.engine import question_factory as factory      # noqa: E402
 from content.common import md, inline, plain_number      # noqa: E402
 from content.graphs import figure_svg                    # noqa: E402
 from content import electricity, sound_light, matter, space, lessons   # noqa: E402
-from content import principles
+from content import principles, graph_skills
 
 PER_SKILL, TRIES, SEED = 14, 90, 2027
 
@@ -112,6 +112,10 @@ def question_data(q):
     img = picture_of(meta)
     if img:
         d["img"] = img
+    if meta.get("plot"):                         # plotted on the grid by the pupil
+        d["plot"] = meta["plot"]
+        d["a"] = ""
+        return d
     if meta.get("points"):                       # self-marked explain question
         d["explain"] = True
         d["a"] = str(q.correct_answer)
@@ -174,7 +178,7 @@ def app_topics():
 
 def own_topics():
     out = []
-    for module in (sound_light, electricity, matter, space):
+    for module in (sound_light, electricity, matter, space, graph_skills):
         for unit, name, skills in module.topics():
             levels = [{"name": label, "questions": collect(make, unit, name, label)} for label, make in skills.items()]
             out.append({"id": slug(unit, name), "unit": unit, "name": name, "gym": False, "exact": False, "levels": levels})
@@ -219,7 +223,7 @@ def main():
         shutil.rmtree(SITE / folder, ignore_errors=True)
         (SITE / folder).mkdir(parents=True)
     widgets()
-    topics = app_topics() + own_topics() + [rearranging_topic()]
+    topics = app_topics() + [rearranging_topic()] + own_topics()
     order = ["Motion", "Forces", "Waves", "Sound and Light", "Electricity", "Gases and Heat", "Space", "Skills"]
     topics.sort(key=lambda t: order.index(t["unit"]))
     bank = {"course": "S3 Physics", "units": order, "topics": topics,

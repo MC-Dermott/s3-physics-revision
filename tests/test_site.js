@@ -5,6 +5,7 @@ global.window = {};
 require(path.join(site, "data/bank.js"));
 require(path.join(site, "gaps.js"));
 require(path.join(site, "sims.js"));
+const PLOT = require(path.join(site, "plot.js"));
 const {isCorrect, mark, UNITS, SEP} = require(path.join(site, "check.js"));
 const {BANK, GAPS, SIMS} = global.window;
 const fails = [];
@@ -33,6 +34,18 @@ for (const t of BANK.topics) for (const l of t.levels) {
     check(!ids.has(q.id), "duplicate id " + q.id); ids.add(q.id);
     if (q.img) img(q.img);
     check(!/\$|\*\*|\\[a-z]{3}|undefined|NaN|\de[+-]\d/.test(JSON.stringify([q.text, q.opts, q.sol])), "markup or e-notation: " + where);
+    if (q.plot) {
+      const g = q.plot, on = (v, step) => Math.abs(v / (step / 5) - Math.round(v / (step / 5))) < 1e-6;
+      for (const [x, y] of g.points) check(on(x, g.xstep) && on(y, g.ystep) && x <= g.xstep * g.nx && y <= g.ystep * g.ny, "point off the grid: " + where);
+      check(PLOT.markPoints(g, g.points.map(p => PLOT.units(g, p))).ok && !PLOT.markPoints(g, g.points.slice(1).map(p => PLOT.units(g, p))).ok, "plot marking: " + where);
+      if (g.kind === "fit") {
+        const [m, c] = g.fit, end = i => PLOT.units(g, [i * g.xstep, Math.max(0, m * i * g.xstep + c)]);
+        check(PLOT.markLine(g, [end(1), end(5)]).ok, "good line rejected: " + where);
+        check(!PLOT.markLine(g, [end(1), [end(5)[0], end(5)[1] + 8]]).ok, "bad line accepted: " + where);
+      }
+      if (g.kind === "fit") check(Math.abs(g.fit[0] * g.xstep - g.ystep) < g.ystep * .4, "odd best fit: " + where);
+      continue;
+    }
     if (q.explain) {
       check(q.points.length >= 1 && q.a, "explain without points: " + where);
       if (!/evidence for the Big Bang|two difficulties/.test(q.text))

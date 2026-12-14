@@ -6,6 +6,7 @@ A ref skill of "*" means every skill of the topic."""
 from utils.circuit_diagram import comp, par, loop_circuit, divider
 
 from content.common import md, inline
+from content.graph_skills import chart
 
 TOOL_NAMES = {"acceleration": ("Acceleration simulator", 760), "free-body": ("Free body diagram builder", 900),
               "friction": ("Friction and motion lab", 900), "newton": ("Newton's laws simulator", 1350),
@@ -439,6 +440,47 @@ Ways to travel far: **ion engines** (small push for a long time) and **gravity s
    refs=[("Space Travel", "*")], sims=["rocket"]),
 ]),
 # ================================================================ Skills
+("Skills", "Scatter Graphs", [
+ S("Plotting a scatter graph", """!def A **scatter graph** shows each pair of results as one point, to look for a pattern.
+
+!key The quantity you **change** goes on the x axis. The quantity you **measure** goes on the y axis.
+
+1. Label both axes with the quantity and its unit.
+2. Choose scales that go up in equal steps and fill most of the paper.
+3. Plot each pair of results as a small cross.""",
+   ex=[("Plot the result: current 0.6 A, voltage 6 V.", ["Go along the current axis to 0.6 A", "Go up until you are level with 6 V", "Draw a small cross there"],
+        chart("Current (A)", "Voltage (V)", 0.2, 5, 2, 6, points=[(0.6, 6)]))],
+   warn=["Check what one small square is worth on each axis before you plot."],
+   refs=[("Scatter Graphs", "Plotting Points"), ("Scatter Graphs", "Reading a Point"), ("Scatter Graphs", "Graph Rules")]),
+ S("Line of best fit", """!def A **line of best fit** is one line that follows the pattern of all the points.
+
+!key A straight line through the origin shows the quantities are **directly proportional**.
+
+- Use a ruler. Do not join the dots.
+- Have about as many points above the line as below it.
+- A point far from the pattern should be checked and repeated.""",
+   ex=[("Draw a line of best fit for these results.", ["Look for the pattern: a straight line from the origin", "Rule one line with points evenly above and below it"],
+        chart("Time (s)", "Distance (m)", 2, 5, 4, 6, points=[(2, 4.8), (4, 7.2), (6, 12), (8, 16.8), (10, 19.2)], line=(2, 0)))],
+   refs=[("Scatter Graphs", "Line of Best Fit"), ("Scatter Graphs", "Spotting an Odd Result")]),
+]),
+("Skills", "Gradients", [
+ S("Calculating a gradient", """!def The **gradient** of a line is how steep it is.
+
+!key gradient = change in y ÷ change in x, so $m = \\frac{y_2 - y_1}{x_2 - x_1}$
+
+1. Pick two points **on the line**, far apart.
+2. Work out the change in y and the change in x.
+3. Divide, and give the unit (y unit per x unit).""",
+   ex=[("Calculate the gradient using the two marked points.", ["points (0.2, 2) and (0.8, 8)", "gradient = (8 − 2) ÷ (0.8 − 0.2)", "gradient = 6 ÷ 0.6 = 10 Ω"],
+        chart("Current (A)", "Voltage (V)", 0.2, 5, 2, 6, line=(10, 0), marks=[(0.2, 2), (0.8, 8)]))],
+   warn=["Use points on the line, not data points that are off it.", "Read the numbers from the axes; do not count squares."],
+   refs=[("Gradients", "Gradient from Two Points"), ("Gradients", "Gradient from a Graph"), ("Gradients", "Gradient of a Best-Fit Line"), ("Gradients", "Line Not Through the Origin")]),
+ S("What the gradient tells you", """!key The gradient of a **voltage–current** graph is the resistance.
+!key The gradient of a **distance–time** graph is the speed.
+!key The gradient of a **speed–time** graph is the acceleration.
+!key The gradient of a **weight–mass** graph is the gravitational field strength.""",
+   refs=[("Gradients", "What the Gradient Means")]),
+]),
 ("Skills", "Using Relationships", [
  S("The four steps", """1. List what you know and what you want, with units.
 2. Write the equation exactly as on the relationships sheet.

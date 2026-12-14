@@ -25,3 +25,4 @@ Then commit to `main` and run `./deploy.sh`.
 - Gases and Heat uses P = F/A, kelvin and E = cmΔT, which are not on the S3 relationships sheet.
 - Explain questions are two-part: (a) choose the key principle, (b) write and self-mark. Each needs a rule in `content/principles.py`
   (the export stops if one is missing).
+- Skills: scatter graph and gradient questions and `chart()` are in `content/graph_skills.py`; the tap-to-plot grid is `site/plot.js` (same geometry).
