@@ -144,11 +144,38 @@
     return box;
   }
 
-  /* Explain questions are marked by the pupil: write an answer, then tick each idea it contains. */
+  /* Explain questions: (a) choose the key physics principle, then (b) write an answer that applies it.
+     The pupil marks (b) by ticking each idea it contains. Pure recall questions have no part (a). */
   function explainPart(wrap, part, report) {
-    const box = add(wrap, "textarea", {rows: 4, "aria-label": "Your answer", placeholder: "Write your answer, then check it."});
-    const out = add(wrap, "div", {"aria-live": "polite"});
-    const b = button(add(wrap, "div", {class: "row"}), "Check my answer", () => {
+    let principle = null;                                  // null until part (a) is checked
+    const second = el("div");
+    if (part.principle) {
+      const first = add(wrap, "fieldset", {class: "principle"}, "<legend>(a) Choose the key physics principle needed to answer this.</legend>");
+      const name = "p" + Math.random().toString(36).slice(2);
+      const radios = part.choices.map(c => [Math.random(), c]).sort((x, y) => x[0] - y[0]).map(([, c]) => {
+        const label = add(first, "label", {class: "opt"});
+        const r = add(label, "input", {type: "radio", name, value: c});
+        add(label, "span", {}, c);
+        return r;
+      });
+      const said = add(first, "div", {"aria-live": "polite"});
+      const check = button(add(first, "div", {class: "row"}), "Check principle", () => {
+        const picked = radios.find(r => r.checked);
+        if (!picked) { said.innerHTML = '<div class="fb warn">Choose one principle first.</div>'; return; }
+        principle = picked.value === part.principle;
+        radios.forEach(r => { r.disabled = true; });
+        check.disabled = true;
+        said.innerHTML = principle ? '<div class="fb good">✓ Correct principle</div>'
+          : `<div class="fb bad">✗ The principle needed is: ${esc(part.principle)}</div>`;
+        second.hidden = false;
+      }, "primary");
+      second.hidden = true;
+    }
+    wrap.appendChild(second);
+    if (part.principle) add(second, "p", {}, "<strong>(b) Use this principle to answer the question.</strong> Link it to what is happening here: …so…");
+    const box = add(second, "textarea", {rows: 4, "aria-label": "Your answer", placeholder: "Write your answer, then check it."});
+    const out = add(second, "div", {"aria-live": "polite"});
+    const b = button(add(second, "div", {class: "row"}), "Check my answer", () => {
       if (!box.value.trim()) { out.innerHTML = '<div class="fb warn">Write something first.</div>'; return; }
       b.disabled = true; out.innerHTML = "";
       add(out, "div", {class: "sol"}, `<p><strong>Model answer:</strong> ${esc(part.a)}</p>`);
@@ -161,9 +188,10 @@
       });
       const result = add(out, "div");
       button(add(out, "div", {class: "row"}), "Save my mark", () => {
-        const got = ticks.filter(t => t.checked).length;
-        result.innerHTML = `<div class="fb ${got === ticks.length ? "good" : "warn"}">You scored ${got} out of ${ticks.length}.</div>`;
-        report(got === ticks.length);
+        const extra = part.principle ? 1 : 0;              // one mark for the principle
+        const got = ticks.filter(t => t.checked).length + (principle ? 1 : 0), all = ticks.length + extra;
+        result.innerHTML = `<div class="fb ${got === all ? "good" : "warn"}">You scored ${got} out of ${all}.</div>`;
+        report(got === all);
       }, "primary");
     }, "primary");
   }

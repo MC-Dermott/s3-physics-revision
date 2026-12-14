@@ -23,3 +23,5 @@ Then commit to `main` and run `./deploy.sh`.
 ## Worth knowing
 - Questions and lessons in `content/` are new writing: check wording and fit with how the course is taught.
 - Gases and Heat uses P = F/A, kelvin and E = cmΔT, which are not on the S3 relationships sheet.
+- Explain questions are two-part: (a) choose the key principle, (b) write and self-mark. Each needs a rule in `content/principles.py`
+  (the export stops if one is missing).

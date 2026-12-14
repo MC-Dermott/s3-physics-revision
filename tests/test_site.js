@@ -33,7 +33,13 @@ for (const t of BANK.topics) for (const l of t.levels) {
     check(!ids.has(q.id), "duplicate id " + q.id); ids.add(q.id);
     if (q.img) img(q.img);
     check(!/\$|\*\*|\\[a-z]{3}|undefined|NaN|\de[+-]\d/.test(JSON.stringify([q.text, q.opts, q.sol])), "markup or e-notation: " + where);
-    if (q.explain) { check(q.points.length >= 1 && q.a, "explain without points: " + where); continue; }
+    if (q.explain) {
+      check(q.points.length >= 1 && q.a, "explain without points: " + where);
+      if (!/evidence for the Big Bang|two difficulties/.test(q.text))
+        check(q.principle && q.choices.length === 4 && new Set(q.choices).size === 4 && q.choices.includes(q.principle), "explain without a key principle: " + where);
+      check(!/Which (statement|explanation)|kinetic model|third law/.test(q.text), "explain wording: " + where);
+      continue;
+    }
     if (q.opts) { check(q.opts.includes(q.a), `answer not among options: ${where}`); check(new Set(q.opts).size === q.opts.length, "repeated option: " + where); }
     check(mark(String(q.a), q, {}).ok, `own answer rejected: ${where}: ${q.a}`);
     if (q.unit) check(UNITS.includes(q.unit) && mark(q.a + SEP + q.unit, q, {}).ok, `unit not in the list: ${where}: ${q.unit}`);

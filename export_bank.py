@@ -30,6 +30,7 @@ from core.engine import question_factory as factory      # noqa: E402
 from content.common import md, inline, plain_number      # noqa: E402
 from content.graphs import figure_svg                    # noqa: E402
 from content import electricity, sound_light, matter, space, lessons   # noqa: E402
+from content import principles
 
 PER_SKILL, TRIES, SEED = 14, 90, 2027
 
@@ -115,6 +116,10 @@ def question_data(q):
         d["explain"] = True
         d["a"] = str(q.correct_answer)
         d["points"] = [inline(p["text"] if isinstance(p, dict) else p) for p in meta["points"]]
+        key = principles.choices(q.question_text)
+        if key:                                  # (a) pick the principle, then (b) apply it
+            d["text"] = md(principles.reword(q.question_text))
+            d["principle"], d["choices"] = key
         return d
     if meta.get("options"):
         d["opts"] = [inline(o) for o in meta["options"]]

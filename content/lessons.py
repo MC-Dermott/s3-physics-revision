@@ -184,7 +184,7 @@ Or use frequency and wavelength: $v = f \\lambda$""",
 - Longer wavelengths diffract more than shorter ones.
 - Speed, frequency and wavelength stay the same.""",
    ex=[("A house behind a hill gets radio well but TV poorly. Radio waves are longer than TV waves. Explain why.",
-        ["Principle: waves bend round obstacles (diffraction).", "Principle: longer wavelengths diffract more.", "So the radio waves bend round the hill and reach the house; the shorter TV waves mostly do not."], None)],
+        ["**(a) Key principle:** waves with a longer wavelength diffract (bend round obstacles) more.", "**(b) Link it to the question:** the radio waves are longer than the TV waves,", "so the radio waves diffract more round the hill and reach the house; the TV waves mostly do not."], None)],
    refs=[("Diffraction", "*"), ("Wave Words", "*")], sims=["diffraction"]),
 ]),
 # ================================================================ Sound and Light
@@ -325,7 +325,7 @@ For a resistor, V and I are **directly proportional**: the graph of V against I 
 Two resistors in series share the supply voltage. The bigger resistance gets the bigger share. The transistor watches the **bottom** one.
 
 A **relay** lets a low-voltage circuit switch a high-voltage circuit.""",
-   ex=[("This LED comes on when it is dark. Explain how.", ["Darker → LDR resistance goes up", "so the voltage across the LDR goes up", "at 0.7 V the transistor switches on", "so the LED lights"],
+   ex=[("This LED comes on when it is dark. Explain how.", ["**(a) Key principle:** in a series circuit the larger resistance has the larger share of the voltage.", "**(b) Link it to the question:** darker → LDR resistance goes up", "so the voltage across the LDR goes up", "at 0.7 V the transistor switches on", "so the LED lights"],
         divider("resistor", "R", "ldr", "LDR", supply_label="6 V", transistor="npn"))],
    warn=["Explain the whole chain: resistance, then voltage, then transistor, then output."],
    refs=[("Electronics", "Switching Circuits")], sims=["sensor"]),
