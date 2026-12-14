@@ -5,7 +5,7 @@ global.window = {};
 require(path.join(site, "data/bank.js"));
 require(path.join(site, "gaps.js"));
 require(path.join(site, "sims.js"));
-const {isCorrect, mark} = require(path.join(site, "check.js"));
+const {isCorrect, mark, UNITS, SEP} = require(path.join(site, "check.js"));
 const {BANK, GAPS, SIMS} = global.window;
 const fails = [];
 const check = (cond, msg) => { if (!cond) fails.push(msg); };
@@ -18,6 +18,9 @@ check(isCorrect("0.004", 0.004) && !isCorrect("0.008", 0.004), "small numbers");
 check(isCorrect("9.46 x 10^15 m", 9460800000000000) && isCorrect("9.46x10^15", 9460800000000000), "standard form");
 check(isCorrect("1.5 m/s²", 1.5) && isCorrect("-2 m/s^2", -2) && !isCorrect("2 m/s²", -2), "acceleration");
 check(isCorrect("32Ω", 32) && isCorrect("20 °C", 20) && isCorrect("120 kPa", 120), "symbols");
+const m48 = (n, u) => mark(n + SEP + u, {a: 48, unit: "kPa"});
+check(m48("48", "kPa").ok && !m48("48", "Pa").ok && !m48("48", "").ok, "unit must be right");
+check(/right size in Pa/.test(m48("48000", "Pa").note) && /number is right/.test(m48("48", "N").note), "unit notes");
 check(!isCorrect("", 0) && !isCorrect("12 + 3", 12) && !isCorrect("abc", 1), "blank and nonsense");
 
 let questions = 0, wrongs = 0;
@@ -33,6 +36,8 @@ for (const t of BANK.topics) for (const l of t.levels) {
     if (q.explain) { check(q.points.length >= 1 && q.a, "explain without points: " + where); continue; }
     if (q.opts) { check(q.opts.includes(q.a), `answer not among options: ${where}`); check(new Set(q.opts).size === q.opts.length, "repeated option: " + where); }
     check(mark(String(q.a), q, {}).ok, `own answer rejected: ${where}: ${q.a}`);
+    if (q.unit) check(UNITS.includes(q.unit) && mark(q.a + SEP + q.unit, q, {}).ok, `unit not in the list: ${where}: ${q.unit}`);
+    for (const s of q.steps || []) if (!s.info && s.unit) check(UNITS.includes(s.unit), `step unit not in the list: ${where}: ${s.unit}`);
     for (const s of q.steps || []) { if (s.img) img(s.img); if (!s.info) check(isCorrect(String(s.a), s.a), `step answer rejected: ${where}: ${s.a}`); }
     for (const w of q.wrong || []) { wrongs++; check(!mark(String(w.v), q, {}).ok, `common error accepted: ${where}: ${w.v} (answer ${q.a})`); }
   }

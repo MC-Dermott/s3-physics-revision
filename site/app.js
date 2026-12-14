@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const B = window.BANK, GAPS = window.GAPS, {mark, isCorrect} = window.CHECK;
+  const B = window.BANK, GAPS = window.GAPS, {mark, isCorrect, UNITS: MEASURES, SEP} = window.CHECK;
   const app = document.getElementById("app");
   const COLOURS = {"Motion": "#1f6fb2", "Forces": "#c2530b", "Waves": "#0b6e6a", "Sound and Light": "#8a3ffc", "Electricity": "#b07d00",
     "Gases and Heat": "#b3341f", "Space": "#3f4bb8", "Skills": "#4f6b63"};
@@ -80,7 +80,6 @@
     }
   }
 
-  /* An answer input; returns a function giving the current answer. */
   /* A sentence with blanks: literal text, and a drop-down wherever there is a list of choices. */
   function sentence(parent, frame, initial, onChange) {
     const box = add(parent, "div", {class: "frame"}), blanks = [];
@@ -106,6 +105,7 @@
     return value;
   }
 
+  /* An answer input; returns a function giving the current answer. A numerical answer with a unit also needs the unit picked. */
   function input(parent, part, name, initial, onChange) {
     if (part.frame) return sentence(parent, part.frame, initial, onChange);
     if (part.opts) {
@@ -119,11 +119,21 @@
       }
       return () => (box.querySelector("input:checked") || {}).value || "";
     }
-    const box = add(parent, "input", {type: "text", placeholder: placeholder(part), "aria-label": part.unit ? "Your answer in " + part.unit : "Your answer", autocomplete: "off"});
-    if (part.unit) add(parent, "span", {class: "unit"}, esc(part.unit));
-    box.value = initial || "";
-    box.addEventListener("input", () => onChange && onChange(box.value));
-    return () => box.value;
+    const box = add(parent, "input", {type: "text", placeholder: placeholder(part), "aria-label": "Your answer", autocomplete: "off"});
+    const [num, picked] = String(initial || "").split(SEP);
+    box.value = num;
+    if (!part.unit) {
+      box.addEventListener("input", () => onChange && onChange(box.value));
+      return () => box.value;
+    }
+    const list = add(parent, "select", {class: "unit", "aria-label": "Unit"});
+    add(list, "option", {value: ""}, "unit…");
+    for (const u of MEASURES) add(list, "option", {value: u}, u);
+    list.value = picked || "";
+    const value = () => box.value.trim() ? box.value + SEP + list.value : "";
+    box.addEventListener("input", () => onChange && onChange(value()));
+    list.addEventListener("change", () => onChange && onChange(value()));
+    return value;
   }
 
   const shown = part => typeof part.a === "number" ? `${fmt(part.a)} ${esc(part.unit || "")}` : part.opts ? part.a : esc(part.a);
@@ -176,11 +186,13 @@
       e.preventDefault();
       const answer = get();
       if (!answer.trim()) return;
-      const r = mark(answer, part, optsFor(q, part));
       feedback.innerHTML = "";
+      if (answer.endsWith(SEP)) { add(feedback, "div", {class: "fb warn"}, "Choose a unit from the list."); return; }
+      const r = mark(answer, part, optsFor(q, part));
       if (r.ok) add(feedback, "div", {class: "fb good"}, "✓ Correct");
       else {
         add(feedback, "div", {class: "fb bad"}, "✗ Not yet. Check your working and try again, or use the steps.");
+        if (r.note) add(feedback, "div", {class: "fb warn"}, r.note);
         if (r.mistake) add(feedback, "div", {class: "fb warn"}, `<strong>Common mistake:</strong> ${r.mistake}`);
       }
       if (first) { first = false; report(r.ok); }   // only the first try counts
@@ -202,10 +214,10 @@
         const out = add(f, "span", {"aria-live": "polite"});
         f.addEventListener("submit", e => {
           e.preventDefault();
-          const ok = isCorrect(g(), s.a);
-          out.innerHTML = ok ? "✓ Correct" : `✗ Not quite <button type="button" class="btn">Show it</button>`;
+          const r = mark(g(), {a: s.a, unit: s.unit}, {});
+          out.innerHTML = r.ok ? "✓ Correct" : `✗ Not quite. ${r.note || ""} <button type="button" class="btn">Show it</button>`;
           const reveal = out.querySelector("button");
-          if (reveal) reveal.addEventListener("click", () => { out.textContent = "Answer: " + s.a; });
+          if (reveal) reveal.addEventListener("click", () => { out.textContent = `Answer: ${s.a} ${s.unit || ""}`; });
         });
       });
     }
@@ -649,7 +661,8 @@
         const wrap = add(card, "div", {class: q.parts ? "part" : ""});
         if (q.parts) add(wrap, "div", {}, `<strong>${esc(part.label)}</strong> ${part.text}`);
         add(wrap, "div", {class: "fb " + (r.ok ? "good" : "bad")},
-          `${r.ok ? "✓" : "✗"} Your answer: ${given ? (part.opts ? given : esc(given)) : "<em>blank</em>"}${r.ok ? "" : ` · Correct answer: ${shown(part)}`}`);
+          `${r.ok ? "✓" : "✗"} Your answer: ${given ? (part.opts ? given : esc(given.replace(SEP, " "))) : "<em>blank</em>"}${r.ok ? "" : ` · Correct answer: ${shown(part)}`}`);
+        if (r.note) add(wrap, "div", {class: "fb warn"}, r.note);
         if (r.mistake) add(wrap, "div", {class: "fb warn"}, `<strong>Common mistake:</strong> ${r.mistake}`);
         const d = add(wrap, "details");
         add(d, "summary", {}, "Worked solution");

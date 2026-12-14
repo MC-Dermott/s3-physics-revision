@@ -50,8 +50,30 @@
     return null;
   }
 
-  /* Full marking of one part: a listed common error is never accepted just for being close. */
+  /* Pupils pick the unit from this list. A picked answer arrives as "number<SEP>unit". */
+  const SEP = "\u001f";
+  const UNITS = ["m", "cm", "km", "m²", "s", "m/s", "km/h", "m/s²", "kg", "g", "N", "N/kg", "Pa", "kPa",
+    "J", "kJ", "W", "kW", "Hz", "waves", "C", "A", "V", "Ω", "°", "°C", "K"];
+  const SIZE = {m: ["length", 1], cm: ["length", .01], km: ["length", 1000], Pa: ["pressure", 1], kPa: ["pressure", 1000],
+    J: ["energy", 1], kJ: ["energy", 1000], W: ["power", 1], kW: ["power", 1000], kg: ["mass", 1], g: ["mass", .001]};
+
+  /* Right only with the right number AND unit. note says what is wrong with the unit. */
   function mark(user, part, opts) {
+    const picked = String(user).includes(SEP);
+    const [num, unit] = String(user).split(SEP);
+    const r = markValue(num, part, opts);
+    if (!picked || !part.unit || unit === part.unit) return r;
+    const from = SIZE[unit], to = SIZE[part.unit], v = number(num);
+    let note;
+    if (!unit) note = "Choose a unit from the list.";
+    else if (from && to && from[0] === to[0] && v !== null && markValue(String(Number((v * from[1] / to[1]).toPrecision(12))), part, opts).ok)
+      return {ok: false, mistake: null, note: `That is the right size in ${unit}, but give your answer in ${part.unit}.`};
+    else note = r.ok ? "Your number is right, but check the unit." : "Check your unit too.";
+    return {ok: false, mistake: r.mistake, note};
+  }
+
+  /* Marking of the number or words: a listed common error is never accepted just for being close. */
+  function markValue(user, part, opts) {
     const w = mistake(user, part);
     const u = number(user);
     const exactHit = typeof part.a === "number" && u !== null && Math.abs(u - part.a) <= Math.abs(part.a) * 1e-9;
@@ -60,6 +82,6 @@
     return {ok, mistake: ok || !w ? null : w.m};
   }
 
-  const api = {isCorrect, mistake, mark, number};
+  const api = {isCorrect, mistake, mark, number, UNITS, SEP};
   if (typeof module !== "undefined") module.exports = api; else root.CHECK = api;
 })(this);
