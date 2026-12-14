@@ -6,6 +6,7 @@ require(path.join(site, "data/bank.js"));
 require(path.join(site, "gaps.js"));
 require(path.join(site, "sims.js"));
 const PLOT = require(path.join(site, "plot.js"));
+const RAY = require(path.join(site, "ray.js"));
 const {isCorrect, mark, UNITS, SEP} = require(path.join(site, "check.js"));
 const {BANK, GAPS, SIMS} = global.window;
 const fails = [];
@@ -44,6 +45,15 @@ for (const t of BANK.topics) for (const l of t.levels) {
         check(!PLOT.markLine(g, [end(1), [end(5)[0], end(5)[1] + 8]]).ok, "bad line accepted: " + where);
       }
       if (g.kind === "fit") check(Math.abs(g.fit[0] * g.xstep - g.ystep) < g.ystep * .4, "odd best fit: " + where);
+      continue;
+    }
+    if (q.ray) {
+      // the true path marks as correct; a straight-through line does not (unless it really is straight)
+      const g = q.ray, s = RAY.solve(g), on = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k], right = RAY.mark(g, s.leave, on(s.leave, s.d2, 90));
+      check(s.leave && right.ok, "true ray rejected: " + where + " " + right.why);
+      check([s.leave, on(s.leave, s.d2, 90)].every(p => p[0] > 0 && p[0] < 600 && p[1] > 0 && p[1] < 380), "ray leaves the picture: " + where);
+      check(Math.abs(s.a2) < Math.asin(1 / 1.5) - 0.05, "too close to total internal reflection: " + where);
+      if (Math.abs(s.i) > 0.01) check(!RAY.mark(g, on(s.leave, s.d1, 0), on(s.leave, s.d1, 90)).ok, "unbent exit accepted: " + where);
       continue;
     }
     if (q.explain) {

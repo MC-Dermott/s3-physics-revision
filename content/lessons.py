@@ -7,6 +7,7 @@ from utils.circuit_diagram import comp, par, loop_circuit, divider
 
 from content.common import md, inline
 from content.graph_skills import chart
+from content.rays import BLOCK_DIAGRAM, PRISM_DIAGRAM
 
 TOOL_NAMES = {"acceleration": ("Acceleration simulator", 760), "free-body": ("Free body diagram builder", 900),
               "friction": ("Friction and motion lab", 900), "newton": ("Newton's laws simulator", 1350),
@@ -245,8 +246,12 @@ A **concave** mirror brings parallel rays to a focus. A **convex** mirror spread
 - Out into air: speeds up, bends **away** from the normal.
 - Straight along the normal: no bend.
 
-The wavelength changes, the frequency does not.""",
-   refs=[("Reflection and Refraction", "Mirrors and Refraction")], sims=["refraction"]),
+The wavelength changes, the frequency does not.
+
+!key A ray leaves a **rectangular** block **parallel** to the way it went in.""",
+   ex=[("Draw the path of a ray through a rectangular glass block.", ["Going in: it bends **towards** the normal.", "Coming out: it bends **away** from the normal.", "It leaves parallel to the way it went in."], BLOCK_DIAGRAM),
+       ("Draw the path of a ray through a triangular glass prism.", ["Draw the normal where the ray hits each surface.", "Going in: it bends **towards** the normal.", "Coming out: it bends **away** from the normal."], PRISM_DIAGRAM)],
+   refs=[("Reflection and Refraction", "Mirrors and Refraction"), ("Reflection and Refraction", "Ray Through a Block"), ("Reflection and Refraction", "Ray Through a Prism")], sims=["refraction"]),
  S("Lenses and the eye", """!key A **convex** lens brings rays together. A **concave** lens spreads rays out.
 
 !def The **focal point** is where a convex lens brings parallel rays together.

@@ -2,6 +2,7 @@
 import random
 
 from content.common import calc, mc, explain, bank, fmt
+from content.rays import ray_block, ray_prism
 
 R = random.choice
 
@@ -126,6 +127,7 @@ def topics():
     return [
         ("Sound and Light", "Sound", {"Sound Facts": SOUND, "Noise and Hearing": NOISE, "Speed of Sound": speed_of_sound, "Thunder and Lightning": thunder}),
         ("Sound and Light", "Electromagnetic Spectrum", {"Order of the Spectrum": em_order, "Uses, Detectors and Hazards": EM_USES}),
-        ("Sound and Light", "Reflection and Refraction", {"Law of Reflection": reflection_angle, "Mirrors and Refraction": LIGHT}),
+        ("Sound and Light", "Reflection and Refraction", {"Law of Reflection": reflection_angle, "Mirrors and Refraction": LIGHT,
+                                                    "Ray Through a Block": ray_block, "Ray Through a Prism": ray_prism}),
         ("Sound and Light", "Lenses and the Eye", {"Lenses and Eyesight": LENSES}),
     ]

@@ -202,6 +202,7 @@
     if (q.parts) add(wrap, "div", {}, `<strong>${esc(part.label)}</strong> ${part.text}`);
     if (part.explain) return explainPart(wrap, part, report);
     if (part.plot) return window.PLOT.mount(wrap, part.plot, report);
+    if (part.ray) return window.RAY.mount(wrap, part.ray, report);
     const form = add(wrap, "form", {class: "answer"});
     const get = input(form, part, key);
     add(form, "button", {class: "btn primary", type: "submit"}, "Check");
@@ -631,7 +632,7 @@
     for (const t of order) {
       if (questions.length >= n) break;
       const levels = t.levels;
-      const pool = levels.flatMap(l => l.questions).filter(q => !used.has(q.id) && partsOf(q).some(p => !p.explain && !p.plot));
+      const pool = levels.flatMap(l => l.questions).filter(q => !used.has(q.id) && partsOf(q).some(p => !p.explain && !p.plot && !p.ray));
       if (!pool.length) continue;
       const q = shuffle(pool)[0];
       used.add(q.id);
@@ -652,7 +653,7 @@
       header(card, q, i + 1);
       card.querySelector(".head .row").remove();      // no skill name or flag in a test
       partsOf(q).forEach((part, j) => {
-        if (part.explain || part.plot) return;
+        if (part.explain || part.plot || part.ray) return;
         const wrap = add(card, "div", {class: q.parts ? "part" : ""});
         if (q.parts) add(wrap, "div", {}, `<strong>${esc(part.label)}</strong> ${part.text}`);
         const box = add(wrap, "div", {class: "answer"});
@@ -682,7 +683,7 @@
       header(card, q, i + 1);
       let all = true;
       partsOf(q).forEach((part, j) => {
-        if (part.explain || part.plot) return;
+        if (part.explain || part.plot || part.ray) return;
         const given = answers[`${q.id}-${j}`] || "";
         const r = mark(given, part, optsFor(q, part));
         total++; score += r.ok ? 1 : 0; all = all && r.ok;

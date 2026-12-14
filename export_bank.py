@@ -116,6 +116,10 @@ def question_data(q):
         d["plot"] = meta["plot"]
         d["a"] = ""
         return d
+    if meta.get("ray"):                          # drawn through the glass by the pupil
+        d["ray"] = meta["ray"]
+        d["a"] = ""
+        return d
     if meta.get("points"):                       # self-marked explain question
         d["explain"] = True
         d["a"] = str(q.correct_answer)
@@ -152,6 +156,8 @@ def collect(make, unit, topic, skill):
             break
         q = make()
         key = (q.question_text, str(q.correct_answer), str(picture_of(q.metadata)))
+        if q.metadata.get("ray"):
+            key += (str(q.metadata["ray"]),)
         if key in seen:
             continue
         seen.add(key)
