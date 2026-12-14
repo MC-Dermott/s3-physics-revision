@@ -8,6 +8,13 @@ Motion, Forces, Waves and Rearranging questions come from the N5physics app's S3
 Sound and light, Electricity, Gases and heat, and Space are written in content/. Lessons are in content/lessons.py.
 Writes site/data/bank.js, site/img/*.svg and site/widgets/*.html.
 """
+import os
+import sys
+
+# the app builds some questions from sets, so fix their order: the same question ids (saved progress) every build
+if __name__ == "__main__" and os.environ.get("PYTHONHASHSEED") != "0":
+    os.execve(sys.executable, [sys.executable, *sys.argv], {**os.environ, "PYTHONHASHSEED": "0"})
+
 import contextlib
 import hashlib
 import io
@@ -30,7 +37,7 @@ from core.engine import question_factory as factory      # noqa: E402
 from content.common import md, inline, plain_number      # noqa: E402
 from content.graphs import figure_svg                    # noqa: E402
 from content import electricity, sound_light, matter, space, lessons   # noqa: E402
-from content import principles, graph_skills, explain_trainer
+from content import principles, graph_skills, explain_trainer, wave_pictures
 
 PER_SKILL, TRIES, SEED = 14, 90, 2027
 
@@ -162,6 +169,8 @@ def collect(make, unit, topic, skill):
             continue
         seen.add(key)
         data = question_data(q)
+        if skill in wave_pictures.SKILLS:           # added after the key, so saved progress keeps its ids
+            data["img"] = save_svg(wave_pictures.picture(skill, q.question_text))
         data["id"] = slug(unit, topic, skill) + "-" + hashlib.sha1(repr(key).encode()).hexdigest()[:8]
         out.append(data)
     return out

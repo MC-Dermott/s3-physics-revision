@@ -34,6 +34,7 @@ for (const t of BANK.topics) for (const l of t.levels) {
     const where = `${t.name} / ${l.name} / ${q.id}: ${q.text.slice(0, 60)}`;
     check(!ids.has(q.id), "duplicate id " + q.id); ids.add(q.id);
     if (q.img) img(q.img);
+    if (/^(Amplitude from Crest|Crest to Trough from|Wavelength from Several)/.test(l.name)) check(q.img, "wave question without a diagram: " + where);
     check(!/\$|\*\*|\\[a-z]{3}|undefined|NaN|\de[+-]\d/.test(JSON.stringify([q.text, q.opts, q.sol])), "markup or e-notation: " + where);
     if (q.plot) {
       const g = q.plot, on = (v, step) => Math.abs(v / (step / 5) - Math.round(v / (step / 5))) < 1e-6;
