@@ -108,6 +108,14 @@ def md(text):
             head = "".join(f"<th>{inline(c)}</th>" for c in rows[0])
             body = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in rows[1:])
             out.append(f'<div class="scroll"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+        elif s.startswith(("!def ", "!key ")):           # highlighted definition / key principle box
+            kind, items = s[:4], []
+            while i < len(lines) and lines[i].strip().startswith(kind + " "):
+                items.append(lines[i].strip()[5:])
+                i += 1
+            name, css = ("Definition", "def") if kind == "!def" else ("Key principle", "law")
+            out.append(f'<div class="keybox {css}"><span class="keytag">{name}{"s" if len(items) > 1 else ""}</span>'
+                       + "".join(f"<p>{inline(x)}</p>" for x in items) + "</div>")
         elif s.startswith(">"):
             out.append(f"<blockquote>{inline(s.lstrip('> '))}</blockquote>")
             i += 1
@@ -120,7 +128,7 @@ def md(text):
             out.append(f"<{tag}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>")
         else:
             para = []
-            while i < len(lines) and lines[i].strip() and not re.match(r"(\||>|([-*•]|\d+\.)\s)", lines[i].strip()):
+            while i < len(lines) and lines[i].strip() and not re.match(r"(\||>|!(def|key) |([-*•]|\d+\.)\s)", lines[i].strip()):
                 para.append(inline(lines[i].strip()))
                 i += 1
             if para:

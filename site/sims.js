@@ -207,8 +207,8 @@
         dot(g, 20 + i * 15.6 + (long ? 11 * s : 0), long ? 55 + row * 22 : 100 - 50 * s, i === 14 ? 6 : 4, i === 14 ? RED : BLUE);
       }
       arrow(g, 250, 178, 390, 178); text(g, "energy travels this way", 320, 191, INK, 12);
-      out.innerHTML = long ? "Each particle moves <b>backwards and forwards</b>, along the direction of travel (sound)."
-        : "Each particle moves <b>up and down</b>, at right angles to the direction of travel (light, water).";
+      out.innerHTML = long ? "Each particle oscillates <b>parallel to</b> the direction of travel of the wave (sound)."
+        : "Each particle oscillates <b>perpendicular to</b> the direction of travel of the wave (light, water).";
     });
   });
 

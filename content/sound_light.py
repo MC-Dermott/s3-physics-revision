@@ -7,7 +7,7 @@ R = random.choice
 
 SOUND = bank(
     lambda: mc("How is sound produced?", "By something vibrating", ["By something glowing", "By an electric field", "By a magnet only"]),
-    lambda: mc("What type of wave is sound?", "Longitudinal", ["Transverse", "Electromagnetic"], "The particles vibrate along the direction the wave travels."),
+    lambda: mc("What type of wave is sound?", "Longitudinal", ["Transverse", "Electromagnetic"], "The oscillations are parallel to the direction of travel of the wave."),
     lambda: mc("A sound gets louder. What has happened to the wave?", "Its amplitude is bigger", ["Its frequency is higher", "Its speed is greater", "Its wavelength is shorter"]),
     lambda: mc("A note gets higher in pitch. What has happened to the wave?", "Its frequency is higher", ["Its amplitude is bigger", "Its amplitude is smaller", "Its frequency is lower"]),
     lambda: mc("In which does sound travel fastest?", "Solids", ["Gases", "Liquids", "A vacuum"], "The particles are closest together in a solid."),
