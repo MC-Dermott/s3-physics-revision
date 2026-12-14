@@ -28,3 +28,4 @@ Then commit to `main` and run `./deploy.sh`.
 - Skills: scatter graph and gradient questions and `chart()` are in `content/graph_skills.py`; the tap-to-plot grid is `site/plot.js` (same geometry).
 - `explain.html` is the Explain Question Trainer built from `Higher/Explain trainer/src` with the S3 questions in `content/explain_s3.py` (no open-ended).
 - `content/rays.py` makes the "continue the ray" questions; `site/ray.js` draws and marks them.
+- Skills Gym (`#/gym`): matching games in `tap.html` (built from the QuantityTap repo by `content/tap_game.py`) and quick runs of the Skills questions.

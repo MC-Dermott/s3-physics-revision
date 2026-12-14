@@ -480,6 +480,7 @@
       <div class="grid">
         <a class="card" href="#/learn"><h3>Learn</h3><p class="soft">Short notes and worked examples.</p></a>
         <a class="card" href="#/sims"><h3>Simulations</h3><p class="soft">Move the sliders and see what happens.</p></a>
+        <a class="card" href="#/gym"><h3>Skills Gym</h3><p class="soft">Matching games and quick drills on the skills you use everywhere.</p></a>
         <a class="card" href="explain.html"><h3>Explain trainer</h3><p class="soft">Pick the key principle, then build and mark explanations.</p></a>
         <a class="card" href="#/practice"><h3>Practice</h3><p class="soft">Try questions. Get help if you are stuck.</p></a>
         <a class="card" href="#/gaps"><h3>Gap Buster</h3><p class="soft">Fix the mistakes people often make.</p></a>
@@ -560,6 +561,59 @@
         `<h3>${esc(l.name)}</h3><div class="bar"><i style="width:${100 * s.right / s.n}%"></i></div><div class="soft small">${s.right}/${s.n} right</div>`);
       a.addEventListener("click", e => { e.preventDefault(); runSet(l.name, esc(t.name), () => pick([l], 6), "#/topic/" + t.id); });
     }
+  }
+
+  /* ---------- Skills Gym: matching games, then quick runs of the Skills questions ---------- */
+  const GAMES = [
+    ["prefixes", "Prefixes", "Match symbols, names and powers of ten: k, M, G, m, μ and n."],
+    ["circuits", "Circuit symbols", "Match each component diagram with its name and what it does."],
+    ["quantities", "Quantities and units", "Match quantities with their symbols and units."],
+  ];
+
+  function gym() {
+    app.innerHTML = `<h1>Skills Gym</h1><p class="soft">Short, quick practice. Little and often works best.</p><h2>Matching games</h2>` +
+      `<div class="grid">${GAMES.map(([id, name, what]) => `<a class="card" href="tap.html?pack=${id}"><h3>${name}</h3><p class="soft">${what}</p></a>`).join("")}</div>` +
+      `<h2>Skills</h2>`;
+    for (const t of B.topics.filter(t => t.unit === "Skills")) {
+      const card = add(app, "div", {class: "card q"});
+      add(card, "h3", {}, esc(t.name));
+      const row = add(card, "div", {class: "row"});
+      for (const l of t.levels) button(row, esc(l.name), () => drill(t, l.name, [l]));
+      button(row, "Mixed", () => drill(t, "Mixed", t.levels), "primary");
+      if (store.best[t.id]) add(card, "div", {class: "soft small", style: "margin-top:8px"}, `Best run in a row: ${store.best[t.id]}`);
+    }
+  }
+
+  function drill(t, label, levels) {
+    const qs = shuffle(pick(levels, 10));
+    let i = 0, right = 0, streak = 0;
+    function next() {
+      app.innerHTML = "";
+      button(app, "← Skills Gym", () => { gym(); window.scrollTo(0, 0); });
+      if (i >= qs.length) {
+        add(app, "h1", {}, `${right} out of ${qs.length}`);
+        add(app, "p", {class: "soft"}, `${esc(t.name)} · ${esc(label)}`);
+        button(add(app, "div", {class: "row"}), "Go again", () => drill(t, label, levels), "primary");
+        return;
+      }
+      const q = qs[i], results = {}, needed = partsOf(q).length;
+      add(app, "p", {class: "row"}, `<span class="pill">${esc(t.name)}</span><span class="pill">Question ${i + 1} of ${qs.length}</span><span class="pill">In a row: ${streak}</span>`);
+      const card = add(app, "article", {class: "card q"});
+      header(card, q, i + 1);
+      let counted = false;
+      partsOf(q).forEach((part, j) => practicePart(card, q, part, `gym-${q.id}-${j}`, ok => {
+        results[j] = ok;
+        if (counted || (ok && Object.keys(results).length < needed)) return;
+        counted = true;
+        const all = ok && Object.values(results).every(Boolean);
+        store.done[q.id] = all;
+        if (all) { right++; streak++; store.best[t.id] = Math.max(store.best[t.id] || 0, streak); } else streak = 0;
+        save(); tally();
+      }));
+      button(add(app, "div", {class: "row"}), i + 1 < qs.length ? "Next question →" : "See my score", () => { i++; next(); }, "primary");
+      window.scrollTo(0, 0);
+    }
+    next();
   }
 
   const gapLevels = g => g.from.flatMap(([name, skills]) => {
@@ -753,7 +807,7 @@
     if (window.speechSynthesis) speechSynthesis.cancel();
     const [page = "", arg, sub] = location.hash.replace(/^#\/?/, "").split("/");
     const pages = {"": home, learn: () => arg ? lessonPage(arg, sub) : learn(), practice, topic: () => topic(arg), gaps: () => gaps(arg),
-      test: testSetup, results, sims: () => simsPage(arg)};
+      test: testSetup, results, sims: () => simsPage(arg), gym};
     const inLesson = page === "learn" && !!arg;
     document.body.classList.toggle("wide", inLesson || (page === "sims" && !!arg));
     if (!inLesson) document.body.classList.remove("teaching");

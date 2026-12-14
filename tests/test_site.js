@@ -101,6 +101,10 @@ for (const r of course.raw) {
   const t = course.topics.find(t => t.k === r[0]);
   check(t && t.pr[r[4]] && r[5].length === 4 && new Set(r[5]).size === 4 && r[6].length >= 2 && !r[10], "explain trainer question: " + r[2]);
 }
+// the matching games in the Skills Gym
+const tap = require("fs").readFileSync(path.join(site, "tap.html"), "utf8");
+try { new Function(tap.slice(tap.lastIndexOf("<script>") + 8, tap.lastIndexOf("</script>"))); } catch (e) { check(false, "tap.html script: " + e.message); }
+for (const id of ["prefixes", "circuits", "quantities"]) check(tap.includes(`id: '${id}'`) && require("fs").readFileSync(path.join(site, "app.js"), "utf8").includes(`["${id}",`), "game missing: " + id);
 console.log(`${BANK.lessons.length} lessons, ${parts} sections, ${SIMS.list.length} simulations, ${questions} questions, ${wrongs} common errors, ${GAPS.length} gap areas`);
 if (fails.length) { console.log(`${fails.length} FAILURES\n` + fails.slice(0, 30).join("\n")); process.exit(1); }
 console.log("All checks passed");
