@@ -26,3 +26,4 @@ Then commit to `main` and run `./deploy.sh`.
 - Explain questions are two-part: (a) choose the key principle, (b) write and self-mark. Each needs a rule in `content/principles.py`
   (the export stops if one is missing).
 - Skills: scatter graph and gradient questions and `chart()` are in `content/graph_skills.py`; the tap-to-plot grid is `site/plot.js` (same geometry).
+- `explain.html` is the Explain Question Trainer built from `Higher/Explain trainer/src` with the S3 questions in `content/explain_s3.py` (no open-ended).

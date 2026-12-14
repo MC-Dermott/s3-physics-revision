@@ -80,6 +80,16 @@ for (const lesson of BANK.lessons) for (const sec of lesson.sections) {
   for (const m of html.matchAll(/src="([^"]+)"/g)) check(fs.existsSync(path.join(site, m[1])), "missing lesson image: " + where);
 }
 for (const s of SIMS.list) check(used.has(s.id), "simulation not in any lesson: " + s.id);
+// the explain trainer page: its script parses and every question points at a real principle
+const trainer = require("fs").readFileSync(path.join(site, "explain.html"), "utf8");
+const script = trainer.slice(trainer.indexOf("<script>") + 8, trainer.lastIndexOf("</script>"));
+try { new Function(script); } catch (e) { check(false, "explain.html script: " + e.message); }
+check(!/higherExplainTrainer|explainTrainer\./.test(trainer), "explain trainer uses the other courses' saved-progress names");
+const course = JSON.parse(script.match(/COURSES\.s3=(.*);/)[1]);
+for (const r of course.raw) {
+  const t = course.topics.find(t => t.k === r[0]);
+  check(t && t.pr[r[4]] && r[5].length === 4 && new Set(r[5]).size === 4 && r[6].length >= 2 && !r[10], "explain trainer question: " + r[2]);
+}
 console.log(`${BANK.lessons.length} lessons, ${parts} sections, ${SIMS.list.length} simulations, ${questions} questions, ${wrongs} common errors, ${GAPS.length} gap areas`);
 if (fails.length) { console.log(`${fails.length} FAILURES\n` + fails.slice(0, 30).join("\n")); process.exit(1); }
 console.log("All checks passed");

@@ -30,7 +30,7 @@ from core.engine import question_factory as factory      # noqa: E402
 from content.common import md, inline, plain_number      # noqa: E402
 from content.graphs import figure_svg                    # noqa: E402
 from content import electricity, sound_light, matter, space, lessons   # noqa: E402
-from content import principles, graph_skills
+from content import principles, graph_skills, explain_trainer
 
 PER_SKILL, TRIES, SEED = 14, 90, 2027
 
@@ -223,6 +223,7 @@ def main():
         shutil.rmtree(SITE / folder, ignore_errors=True)
         (SITE / folder).mkdir(parents=True)
     widgets()
+    explain_trainer.build()
     topics = app_topics() + [rearranging_topic()] + own_topics()
     order = ["Motion", "Forces", "Waves", "Sound and Light", "Electricity", "Gases and Heat", "Space", "Skills"]
     topics.sort(key=lambda t: order.index(t["unit"]))

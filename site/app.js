@@ -479,6 +479,7 @@
       <div class="grid">
         <a class="card" href="#/learn"><h3>Learn</h3><p class="soft">Short notes and worked examples.</p></a>
         <a class="card" href="#/sims"><h3>Simulations</h3><p class="soft">Move the sliders and see what happens.</p></a>
+        <a class="card" href="explain.html"><h3>Explain trainer</h3><p class="soft">Pick the key principle, then build and mark explanations.</p></a>
         <a class="card" href="#/practice"><h3>Practice</h3><p class="soft">Try questions. Get help if you are stuck.</p></a>
         <a class="card" href="#/gaps"><h3>Gap Buster</h3><p class="soft">Fix the mistakes people often make.</p></a>
         <a class="card" href="#/test"><h3>Test</h3><p class="soft">Timed, no help, marked at the end with what to revise.</p></a>
