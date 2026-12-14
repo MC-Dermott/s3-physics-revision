@@ -39,9 +39,9 @@
       return e;
     };
     const fit = spec.kind === "fit";
-    parent.appendChild(html("p", "soft small", fit ? "Tap the grid in two places, far apart, to draw your line. Tap a third time to start again."
+    parent.appendChild(html("p", "soft small", fit ? "Draw your line as you would with a ruler: press where it starts, drag to the other end and let go. You can also tap the two ends. Drag a blue dot to move it."
       : "Tap the grid to mark each result with a cross. Tap a cross again to remove it."));
-    const svg = node(parent, "svg", {viewBox: `0 0 ${W} ${H}`, class: "plotgrid", role: "img", "aria-label": `Graph grid: ${spec.yl} against ${spec.xl}`});
+    const svg = node(parent, "svg", {viewBox: `0 0 ${W} ${H}`, class: fit ? "plotgrid fit" : "plotgrid", role: "img", "aria-label": `Graph grid: ${spec.yl} against ${spec.xl}`});
     node(svg, "rect", {width: W, height: H, fill: "#fff"});
     const line = (g, x1, y1, x2, y2, stroke, width, dash) => node(g, "line", {x1, y1, x2, y2, stroke, "stroke-width": width, "stroke-dasharray": dash || "none"});
     for (let i = 0; i <= spec.nx * 5; i++) line(svg, X(i), Y(0), X(i), Y(spec.ny * 5), i % 5 ? "#e6ebf1" : "#b9c4d0", 1);
@@ -74,27 +74,70 @@
     const message = (cls, text) => { say.textContent = ""; say.appendChild(html("div", "fb " + cls, text)); };
     function draw(wrong = []) {
       mine.textContent = "";
+      if (fit) {
+        if (marks.length === 2 && marks[0][0] !== marks[1][0]) {
+          const [[a, b], [c, d]] = marks, dx = spec.xstep / 5, dy = spec.ystep / 5, m = (d - b) * dy / ((c - a) * dx);
+          across(mine, m, b * dy - m * a * dx, "#1f6fb2");
+        }
+        marks.forEach(([i, j]) => node(mine, "circle", {cx: X(i), cy: Y(j), r: 7, fill: "#1f6fb2", stroke: "#fff", "stroke-width": 2}));
+        return;
+      }
       marks.forEach(m => {
-        cross(mine, m, fit ? "#1f6fb2" : wrong.some(w => w.join() === m.join()) ? "#d98a00" : "#1f6fb2");
+        cross(mine, m, wrong.some(w => w.join() === m.join()) ? "#d98a00" : "#1f6fb2");
         if (wrong.some(w => w.join() === m.join())) node(mine, "circle", {cx: X(m[0]), cy: Y(m[1]), r: 10, fill: "none", stroke: "#d98a00", "stroke-width": 2});
       });
-      if (fit && marks.length === 2 && marks[0][0] !== marks[1][0]) {
-        const [[a, b], [c, d]] = marks, dx = spec.xstep / 5, dy = spec.ystep / 5, m = (d - b) * dy / ((c - a) * dx);
-        across(mine, m, b * dy - m * a * dx, "#1f6fb2");
-      }
     }
-    svg.addEventListener("click", e => {
+    /* The grid square under the pointer, or null outside the grid (`inside` pulls it back to the edge instead). */
+    const square = (e, inside) => {
       const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-      const i = Math.round((p.x - LEFT) / (W - LEFT - RIGHT) * spec.nx * 5), j = Math.round((H - BOTTOM - p.y) / (H - BOTTOM - TOP) * spec.ny * 5);
-      if (i < 0 || j < 0 || i > spec.nx * 5 || j > spec.ny * 5) return;
-      if (fit) marks = marks.length >= 2 ? [[i, j]] : [...marks, [i, j]];
-      else {
-        const at = marks.findIndex(m => Math.hypot(X(m[0]) - X(i), Y(m[1]) - Y(j)) < 9);
-        if (at >= 0) marks.splice(at, 1); else marks.push([i, j]);
-      }
+      let i = Math.round((p.x - LEFT) / (W - LEFT - RIGHT) * spec.nx * 5), j = Math.round((H - BOTTOM - p.y) / (H - BOTTOM - TOP) * spec.ny * 5);
+      if (inside) { i = Math.max(0, Math.min(spec.nx * 5, i)); j = Math.max(0, Math.min(spec.ny * 5, j)); }
+      return i < 0 || j < 0 || i > spec.nx * 5 || j > spec.ny * 5 ? null : [i, j];
+    };
+    const apart = (a, b) => Math.hypot(X(a[0]) - X(b[0]), Y(a[1]) - Y(b[1]));
+
+    if (!fit) svg.addEventListener("click", e => {
+      const at_ = square(e);
+      if (!at_) return;
+      const at = marks.findIndex(m => apart(m, at_) < 9);
+      if (at >= 0) marks.splice(at, 1); else marks.push(at_);
       say.textContent = "";
       draw();
     });
+    else {
+      let drag = null;       // {end: index of a dot being moved} or {start, first: the dot already waiting}
+      svg.addEventListener("pointerdown", e => {
+        const p = square(e);
+        if (!p) return;
+        e.preventDefault();
+        svg.setPointerCapture(e.pointerId);
+        say.textContent = "";
+        const end = marks.findIndex(m => apart(m, p) < 16);
+        if (end >= 0 && marks.length === 2) drag = {end};
+        else {
+          drag = {start: p, first: marks.length === 1 ? marks[0] : null};
+          marks = drag.first ? [drag.first, p] : [p];
+          draw();
+        }
+      });
+      svg.addEventListener("pointermove", e => {
+        if (!drag) return;
+        const p = square(e, true);
+        if (drag.start) {
+          if (!drag.moved && apart(drag.start, p) < 12) return;
+          drag.moved = true;
+          marks = [drag.start, p];
+        } else marks[drag.end] = p;
+        draw();
+      });
+      const release = () => {
+        if (!drag) return;
+        if (marks.length === 1) message("warn", "Now tap the other end of your line, or drag to draw it.");
+        drag = null;
+      };
+      svg.addEventListener("pointerup", release);
+      svg.addEventListener("pointercancel", release);
+    }
 
     const row = html("div", "row");
     const button = (text, fn, cls) => {
@@ -107,7 +150,7 @@
     const record = ok => { if (first) { first = false; report(ok); } };
     button(fit ? "Check my line" : "Check my points", () => {
       if (fit) {
-        if (marks.length < 2) return message("warn", "Tap two places on the grid first.");
+        if (marks.length < 2) return message("warn", "Draw your line first.");
         const r = markLine(spec, marks);
         message(r.ok ? "good" : "bad", r.ok ? "✓ That is a good line of best fit." : "✗ " + r.why);
         record(r.ok);
