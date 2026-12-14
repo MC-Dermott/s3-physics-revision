@@ -2,7 +2,7 @@
 
 Built 2026-12-14 on the same engine as the Applications of Maths revision sites. It replaces the Kwantum "Learn" link on the
 S3 page of the physics course hub (`Resources/Physics/Course guide site/build.py`, `S3_SITE`). Static site; progress is kept
-in the pupil's browser. Planned address: https://mc-dermott.github.io/s3-physics-revision/ (repo `MC-Dermott/s3-physics-revision`,
+in the pupil's browser. Live at https://mc-dermott.github.io/s3-physics-revision/ (repo `MC-Dermott/s3-physics-revision`,
 branch `gh-pages`).
 
 ## Rebuild after changes
