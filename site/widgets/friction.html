@@ -1,0 +1,589 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html{padding:10px 12px}</style><title>Friction &amp; Motion Lab</title>
+
+<style>
+  :root {
+    --paper: #eef2f5;
+    --panel: #ffffff;
+    --panel-sunken: #e4eaee;
+    --ink: #16202c;
+    --ink-soft: #55636f;
+    --line: #cfd8de;
+    --accent: #0891b2;
+    --accent-ink: #ffffff;
+    --applied: #2563eb;
+    --friction: #b45309;
+    --net: #7c3aed;
+    --ok: #15803d;
+    --limit: #dc2626;
+    --font-display: 'Archivo', 'Arial Narrow', sans-serif;
+    --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0f161c;
+      --panel: #161f27;
+      --panel-sunken: #10171d;
+      --ink: #e8eef2;
+      --ink-soft: #93a4b0;
+      --line: #29343d;
+      --accent: #2dd4e6;
+      --accent-ink: #04222a;
+      --applied: #6b9bff;
+      --friction: #fb923c;
+      --net: #c4b5fd;
+      --ok: #4ade80;
+      --limit: #f87171;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0f161c;
+    --panel: #161f27;
+    --panel-sunken: #10171d;
+    --ink: #e8eef2;
+    --ink-soft: #93a4b0;
+    --line: #29343d;
+    --accent: #2dd4e6;
+    --accent-ink: #04222a;
+    --applied: #6b9bff;
+    --friction: #fb923c;
+    --net: #c4b5fd;
+    --ok: #4ade80;
+    --limit: #f87171;
+  }
+
+  * { box-sizing: border-box; }
+  *:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    padding: 32px clamp(16px, 4vw, 48px) 56px;
+  }
+
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header.page { max-width: 780px; }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(28px, 4vw, 38px);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0 0 6px;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+
+  p.intro {
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    max-width: 68ch;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 18px 0 30px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    width: fit-content;
+  }
+  .legend .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; }
+  .legend .dot { width: 11px; height: 11px; border-radius: 3px; flex: none; display: inline-block; }
+  .legend .dot.line { border-radius: 0; height: 3px; width: 14px; align-self: center; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px 20px; }
+  .panel h2 { font-family: var(--font-display); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 4px; }
+  .panel .sub { color: var(--ink-soft); font-size: 12.5px; margin: 0 0 14px; }
+
+  svg#stage { display: block; width: 100%; height: auto; background: var(--panel-sunken); border-radius: 6px; }
+
+  .gauge-wrap { margin-top: 14px; }
+  .gauge-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-soft); margin-bottom: 5px; font-family: var(--font-mono); }
+  .gauge-track { position: relative; height: 14px; border-radius: 7px; background: var(--panel-sunken); border: 1px solid var(--line); overflow: visible; }
+  .gauge-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px 0 0 7px; background: var(--ok); transition: background 0.15s ease; }
+  .gauge-limit { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--limit); }
+
+  .stat-grid { margin-top: 12px; display: grid; gap: 6px; font-family: var(--font-mono); font-size: 13px; }
+  .stat-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row .k { color: var(--ink-soft); }
+  .stat-row .v { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat-row .v.accent-applied { color: var(--applied); }
+  .stat-row .v.accent-friction { color: var(--friction); }
+  .stat-row .v.accent-net { color: var(--net); }
+  .stat-row .v.accent-ok { color: var(--ok); }
+
+  .controls-panel .field { margin-bottom: 16px; }
+  .controls-panel label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .controls-panel label .val { font-family: var(--font-mono); font-weight: 600; }
+  .controls-panel label .val.accent-applied { color: var(--applied); }
+  .controls-panel label .val.accent-m { color: var(--accent); }
+  .controls-panel label .val.accent-mu { color: var(--friction); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  input[type="range"].applied { accent-color: var(--applied); }
+  input[type="range"].mu { accent-color: var(--friction); }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  button.btn {
+    font-family: var(--font-body); font-size: 14px; font-weight: 600; border-radius: 7px;
+    padding: 10px 16px; cursor: pointer; border: 1px solid var(--line); background: var(--panel);
+    color: var(--ink); transition: filter 0.15s ease;
+  }
+  button.btn:hover { filter: brightness(0.97); }
+  button.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+  .state-line {
+    margin-top: 12px; font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft); min-height: 18px;
+  }
+  .state-line strong { color: var(--ink); font-weight: 600; }
+
+  footer.notes {
+    margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--ink-soft); max-width: 78ch;
+  }
+  footer.notes strong { color: var(--ink); }
+
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap">
+  <header class="page">
+    <p class="eyebrow">Forces &middot; Friction &middot; Newton's second law</p>
+    <h1>Friction &amp; Motion Lab</h1>
+    <p class="intro">
+      Push a block along a rough surface. Static friction matches your applied force exactly, right up to its
+      ceiling of &mu;N &mdash; then it caps out, the block breaks away, and kinetic friction takes over at that
+      same fixed size, always opposing motion. Change the mass or the coefficient of friction and watch that
+      ceiling move.
+    </p>
+  </header>
+
+  <div class="legend">
+    <span class="chip"><span class="dot" style="background:var(--applied)"></span>Applied force, F</span>
+    <span class="chip"><span class="dot" style="background:var(--friction)"></span>Friction, f</span>
+    <span class="chip"><span class="dot" style="background:var(--net)"></span>Net force, F<sub>net</sub></span>
+    <span class="chip"><span class="dot line" style="background:var(--limit)"></span>Friction limit, &mu;N</span>
+  </div>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>Diagram</h2>
+      <p class="sub">The block sits on a fixed rough track and slides freely along it; it stops at the edge of the frame.</p>
+      <svg id="stage" viewBox="0 0 720 560" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="state-line" id="stateLine">Status: <strong>at rest</strong></div>
+
+      <div class="gauge-wrap">
+        <div class="gauge-label"><span>Applied force vs. friction limit</span><span id="gaugeReadout">0 / 15 N</span></div>
+        <div class="gauge-track" id="gaugeTrack">
+          <div class="gauge-fill" id="gaugeFill" style="width:0%"></div>
+          <div class="gauge-limit" id="gaugeLimit" style="left:100%"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel controls-panel">
+      <h2>Setup</h2>
+      <p class="sub">Adjust freely &mdash; the diagram updates live.</p>
+
+      <div class="field">
+        <label for="applied">Applied force, F <span class="val accent-applied" id="appliedVal">10 N right</span></label>
+        <input type="range" id="applied" class="applied" min="-50" max="50" step="1" value="10">
+      </div>
+      <div class="field">
+        <label for="mass">Mass, m <span class="val accent-m" id="massVal">5.0 kg</span></label>
+        <input type="range" id="mass" min="1" max="20" step="0.5" value="5">
+      </div>
+      <div class="field">
+        <label for="mu">Coefficient of friction, &mu; <span class="val accent-mu" id="muVal">0.30</span></label>
+        <input type="range" id="mu" class="mu" min="0" max="1.2" step="0.05" value="0.3">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="pauseBtn">Pause</button>
+        <button class="btn" id="resetBtn">Reset position</button>
+      </div>
+
+      <div class="stat-grid" id="statGrid"></div>
+    </aside>
+  </div>
+
+  <footer class="notes">
+    <strong>Model notes.</strong> Normal force N&nbsp;=&nbsp;mg (g&nbsp;=&nbsp;9.8&nbsp;m/s&sup2;) on a flat, horizontal
+    track, so the friction limit is &mu;N. While the block is still, friction is static and simply mirrors the
+    applied force &mdash; net force stays zero and nothing moves. Once |F| exceeds &mu;N the block breaks away;
+    from then on friction is kinetic, fixed at &mu;N, and always points against the direction of travel.
+    Acceleration is calculated for real &mdash; a&nbsp;=&nbsp;F<sub>net</sub>&nbsp;/&nbsp;m &mdash; and position and
+    velocity are genuine, but the on-screen scale is chosen for a legible frame, not a real-world distance.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var NS = "http://www.w3.org/2000/svg";
+  var stage = document.getElementById("stage");
+  var W = 720, H = 560, CX = W / 2;
+  var GROUND_Y = 330;          // y of the surface line
+  var PAD = 250;                // how far the block's centre may travel from the middle, in px
+  var PX_PER_M = 34;            // px per metre, for converting real position into screen position
+  var G = 9.8;                  // m/s^2
+  var FORCE_SCALE = 2.0;        // px per newton, horizontal force arrows
+  var MAX_ARROW = 96;           // px, clamps arrow length so it never leaves the frame
+  var MOVING_EPS = 0.01;        // m/s, below this the block counts as "at rest"
+
+  // ---------- theme-aware colour lookup ----------
+  var colors = {};
+  function readColors() {
+    var s = getComputedStyle(document.documentElement);
+    colors.ink = s.getPropertyValue("--ink").trim();
+    colors.inkSoft = s.getPropertyValue("--ink-soft").trim();
+    colors.line = s.getPropertyValue("--line").trim();
+    colors.panelSunken = s.getPropertyValue("--panel-sunken").trim();
+    colors.applied = s.getPropertyValue("--applied").trim();
+    colors.friction = s.getPropertyValue("--friction").trim();
+    colors.net = s.getPropertyValue("--net").trim();
+    colors.ok = s.getPropertyValue("--ok").trim();
+    colors.limit = s.getPropertyValue("--limit").trim();
+  }
+  readColors();
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+      readColors();
+      render();
+    });
+  }
+
+  // ---------- svg helpers ----------
+  function el(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function setAttrs(e, attrs) { for (var k in attrs) e.setAttribute(k, attrs[k]); }
+
+  var bg = el("rect", { x: 0, y: 0, width: W, height: H, fill: "var(--panel-sunken)" });
+  stage.appendChild(bg);
+
+  // travel boundary (dashed)
+  var boundary = el("line", {
+    x1: CX - PAD, y1: GROUND_Y - 60, x2: CX - PAD, y2: GROUND_Y,
+    stroke: "var(--line)", "stroke-width": 1.5, "stroke-dasharray": "5 5"
+  });
+  var boundary2 = el("line", {
+    x1: CX + PAD, y1: GROUND_Y - 60, x2: CX + PAD, y2: GROUND_Y,
+    stroke: "var(--line)", "stroke-width": 1.5, "stroke-dasharray": "5 5"
+  });
+  stage.appendChild(boundary);
+  stage.appendChild(boundary2);
+
+  // ground line + hatching (rough surface)
+  var ground = el("line", { x1: 20, y1: GROUND_Y, x2: W - 20, y2: GROUND_Y, stroke: "var(--ink-soft)", "stroke-width": 2 });
+  stage.appendChild(ground);
+  var hatchGroup = el("g", { stroke: "var(--ink-soft)", "stroke-width": 1.4, opacity: 0.55 });
+  for (var hx = 26; hx < W - 20; hx += 14) {
+    hatchGroup.appendChild(el("line", { x1: hx, y1: GROUND_Y, x2: hx - 8, y2: GROUND_Y + 12 }));
+  }
+  stage.appendChild(hatchGroup);
+
+  // block group
+  var blockGroup = el("g", { id: "blockGroup" });
+  var blockShadow = el("ellipse", { cx: 0, cy: 30, rx: 42, ry: 7, fill: "var(--line)", opacity: 0.5 });
+  var blockBody = el("rect", { x: -36, y: -50, width: 72, height: 50, rx: 6, fill: "var(--ink)" });
+  var blockSlatV = el("line", { x1: 0, y1: -50, x2: 0, y2: 0, stroke: "var(--panel-sunken)", "stroke-width": 2, opacity: 0.55 });
+  var blockSlatD1 = el("line", { x1: -36, y1: -50, x2: 36, y2: 0, stroke: "var(--panel-sunken)", "stroke-width": 1.4, opacity: 0.3 });
+  var blockSlatD2 = el("line", { x1: 36, y1: -50, x2: -36, y2: 0, stroke: "var(--panel-sunken)", "stroke-width": 1.4, opacity: 0.3 });
+  blockGroup.appendChild(blockShadow);
+  blockGroup.appendChild(blockBody);
+  blockGroup.appendChild(blockSlatD1);
+  blockGroup.appendChild(blockSlatD2);
+  blockGroup.appendChild(blockSlatV);
+  stage.appendChild(blockGroup);
+
+  // ---------- arrow factory ----------
+  function makeArrow(color) {
+    var g = el("g");
+    var line = el("line", { stroke: color, "stroke-width": 4, "stroke-linecap": "round" });
+    var head = el("polygon", { fill: color });
+    var label = el("text", {
+      fill: color, "font-family": "'IBM Plex Mono', monospace", "font-size": 13, "font-weight": 600
+    });
+    g.appendChild(line);
+    g.appendChild(head);
+    g.appendChild(label);
+    stage.appendChild(g);
+    return { g: g, line: line, head: head, label: label, color: color };
+  }
+
+  var arrowApplied = makeArrow(colors.applied);
+  var arrowFriction = makeArrow(colors.friction);
+  var arrowNet = makeArrow(colors.net);
+  var restMark = el("circle", { r: 5, fill: "var(--ok)", opacity: 0 });
+  var restLabel = el("text", {
+    fill: "var(--ok)", "font-family": "'IBM Plex Mono', monospace", "font-size": 13, "font-weight": 600, opacity: 0
+  });
+  stage.appendChild(restMark);
+  stage.appendChild(restLabel);
+
+  function drawArrow(a, x1, y1, x2, y2, labelText, labelDX, labelDY, anchor) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var len = Math.hypot(dx, dy);
+    a.g.style.display = len < 1 ? "none" : "";
+    if (len < 1) return;
+    var ux = dx / len, uy = dy / len;
+    var headLen = 11;
+    var shaftX = x2 - ux * headLen, shaftY = y2 - uy * headLen;
+    setAttrs(a.line, { x1: x1, y1: y1, x2: shaftX, y2: shaftY, stroke: a.color });
+    var perp = 5.5;
+    var hx1 = shaftX + uy * perp, hy1 = shaftY - ux * perp;
+    var hx2 = shaftX - uy * perp, hy2 = shaftY + ux * perp;
+    a.head.setAttribute("points", x2 + "," + y2 + " " + hx1 + "," + hy1 + " " + hx2 + "," + hy2);
+    a.head.setAttribute("fill", a.color);
+    setAttrs(a.label, { x: x2 + (labelDX || 0), y: y2 + (labelDY || 0), fill: a.color });
+    a.label.setAttribute("text-anchor", anchor || "middle");
+    a.label.textContent = labelText;
+  }
+
+  // ---------- state ----------
+  var state = {
+    applied: 10,     // N, +right / -left
+    mass: 5,         // kg
+    mu: 0.3,
+    posReal: 0,      // m, arbitrary origin at track centre
+    velReal: 0,      // m/s
+    paused: false,
+    mode: "rest"     // "rest" | "moving"
+  };
+
+  var BLOCK_HALF = 36;
+
+  function maxFriction() { return state.mu * state.mass * G; }
+
+  function physicsStep() {
+    var Fmax = maxFriction();
+    var friction, net, accel;
+
+    if (!state.paused) {
+      var moving = Math.abs(state.velReal) > MOVING_EPS;
+
+      if (!moving) {
+        if (Math.abs(state.applied) <= Fmax) {
+          // static friction exactly balances the applied force
+          friction = -state.applied;
+          net = 0;
+          accel = 0;
+          state.mode = "rest";
+        } else {
+          // breaks away: kinetic friction opposes the applied force's direction
+          var dir = state.applied > 0 ? 1 : -1;
+          friction = -dir * Fmax;
+          net = state.applied + friction;
+          accel = net / state.mass;
+          state.mode = "moving";
+        }
+      } else {
+        var vdir = state.velReal > 0 ? 1 : -1;
+        friction = -vdir * Fmax;
+        net = state.applied + friction;
+        accel = net / state.mass;
+        state.mode = "moving";
+      }
+    } else {
+      // paused: report the instantaneous values without integrating
+      var movingP = Math.abs(state.velReal) > MOVING_EPS;
+      if (!movingP && Math.abs(state.applied) <= Fmax) {
+        friction = -state.applied; net = 0; accel = 0;
+      } else {
+        var dP = movingP ? (state.velReal > 0 ? 1 : -1) : (state.applied > 0 ? 1 : -1);
+        friction = -dP * Fmax; net = state.applied + friction; accel = net / state.mass;
+      }
+    }
+
+    return { friction: friction, net: net, accel: accel, Fmax: Fmax };
+  }
+
+  function integrate(dt, accel) {
+    if (state.paused) return;
+    var newVel = state.velReal + accel * dt;
+    // if kinetic friction would carry velocity through zero, snap to a stop instead of oscillating
+    if (state.velReal !== 0 && (newVel > 0) !== (state.velReal > 0) && Math.abs(state.velReal) > MOVING_EPS) {
+      newVel = 0;
+    }
+    state.velReal = newVel;
+    state.posReal += state.velReal * dt;
+
+    var maxTravelM = (PAD - BLOCK_HALF - 4) / PX_PER_M;
+    if (state.posReal > maxTravelM) { state.posReal = maxTravelM; state.velReal = 0; }
+    if (state.posReal < -maxTravelM) { state.posReal = -maxTravelM; state.velReal = 0; }
+  }
+
+  function clampArrowLen(force) {
+    return Math.min(Math.abs(force) * FORCE_SCALE, MAX_ARROW);
+  }
+
+  function render() {
+    var result = physicsStep();
+    var ox = CX + state.posReal * PX_PER_M;
+    var oy = GROUND_Y;
+
+    blockGroup.setAttribute("transform", "translate(" + ox + "," + oy + ")");
+
+    // applied force arrow, at block's upper edge
+    var lenF = clampArrowLen(state.applied);
+    var dirF = state.applied >= 0 ? 1 : -1;
+    if (Math.abs(state.applied) < 0.4) {
+      arrowApplied.g.style.display = "none";
+    } else {
+      drawArrow(arrowApplied, ox, oy - 30, ox + dirF * lenF, oy - 30,
+        Math.abs(state.applied).toFixed(0) + " N", dirF > 0 ? 8 : -8, -6, dirF > 0 ? "start" : "end");
+    }
+
+    // friction arrow, at the base, opposing the direction friction acts
+    var lenFr = clampArrowLen(result.friction);
+    var dirFr = result.friction >= 0 ? 1 : -1;
+    if (Math.abs(result.friction) < 0.4) {
+      arrowFriction.g.style.display = "none";
+    } else {
+      drawArrow(arrowFriction, ox, oy + 12, ox + dirFr * lenFr, oy + 12,
+        Math.abs(result.friction).toFixed(0) + " N", dirFr > 0 ? 8 : -8, 16, dirFr > 0 ? "start" : "end");
+    }
+
+    // net force, offset lane below
+    var laneY = oy + 60;
+    if (Math.abs(result.net) < 0.4) {
+      arrowNet.g.style.display = "none";
+      setAttrs(restMark, { cx: ox, cy: laneY, opacity: 1 });
+      setAttrs(restLabel, { x: ox + 10, y: laneY + 4, opacity: 1 });
+      restLabel.textContent = "F_net = 0";
+    } else {
+      restMark.setAttribute("opacity", 0);
+      restLabel.setAttribute("opacity", 0);
+      var lenN = clampArrowLen(result.net);
+      var dirN = result.net >= 0 ? 1 : -1;
+      drawArrow(arrowNet, ox, laneY, ox + dirN * lenN, laneY,
+        "F_net " + Math.abs(result.net).toFixed(1) + " N", dirN > 0 ? 8 : -8, 4, dirN > 0 ? "start" : "end");
+    }
+
+    updateStats(result);
+    updateGauge(result);
+  }
+
+  function row(k, v, cls) {
+    return '<div class="stat-row"><span class="k">' + k + '</span><span class="v' + (cls ? " " + cls : "") + '">' + v + "</span></div>";
+  }
+
+  function directionWord(x) {
+    if (Math.abs(x) < 0.05) return "";
+    return x > 0 ? "right" : "left";
+  }
+
+  function updateStats(result) {
+    var grid = document.getElementById("statGrid");
+    var N = state.mass * G;
+    grid.innerHTML =
+      row("Applied force, F", state.applied.toFixed(0) + " N " + (directionWord(state.applied) ? directionWord(state.applied) : ""), "accent-applied") +
+      row("Normal force, N", N.toFixed(1) + " N") +
+      row("Friction limit, &mu;N", result.Fmax.toFixed(1) + " N") +
+      row("Friction now, f", Math.abs(result.friction).toFixed(1) + " N " + directionWord(result.friction), "accent-friction") +
+      row("Net force, F_net", Math.abs(result.net).toFixed(1) + " N " + directionWord(result.net), Math.abs(result.net) < 0.05 ? "accent-ok" : "accent-net") +
+      row("Acceleration, a", Math.abs(result.accel).toFixed(2) + " m/s&sup2;") +
+      row("Velocity, v", Math.abs(state.velReal).toFixed(2) + " m/s " + directionWord(state.velReal));
+
+    var stateLine = document.getElementById("stateLine");
+    if (state.mode === "rest") {
+      if (Math.abs(state.applied) < 0.4) {
+        stateLine.innerHTML = "Status: <strong>at rest, no applied force</strong>";
+      } else {
+        stateLine.innerHTML = "Status: <strong>static friction holding &mdash; not moving</strong>";
+      }
+    } else {
+      var vdir = state.velReal >= 0 ? "→" : "←";
+      stateLine.innerHTML = "Status: <strong>sliding " + vdir + ", kinetic friction acting</strong>";
+    }
+  }
+
+  function updateGauge(result) {
+    var Fmax = result.Fmax;
+    var appliedAbs = Math.abs(state.applied);
+    var maxScale = Math.max(Fmax, appliedAbs, 1) * 1.15;
+    var fillPct = Math.min(100, (appliedAbs / maxScale) * 100);
+    var limitPct = Math.min(100, (Fmax / maxScale) * 100);
+    var fill = document.getElementById("gaugeFill");
+    var limit = document.getElementById("gaugeLimit");
+    fill.style.width = fillPct + "%";
+    fill.style.background = appliedAbs > Fmax + 0.01 ? "var(--limit)" : "var(--ok)";
+    limit.style.left = limitPct + "%";
+    document.getElementById("gaugeReadout").textContent = appliedAbs.toFixed(0) + " / " + Fmax.toFixed(0) + " N";
+  }
+
+  // ---------- controls wiring ----------
+  var appliedInput = document.getElementById("applied");
+  var massInput = document.getElementById("mass");
+  var muInput = document.getElementById("mu");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var resetBtn = document.getElementById("resetBtn");
+
+  function syncLabels() {
+    var dir = state.applied === 0 ? "" : (state.applied > 0 ? " right" : " left");
+    document.getElementById("appliedVal").textContent = Math.abs(state.applied).toFixed(0) + " N" + dir;
+    document.getElementById("massVal").textContent = state.mass.toFixed(1) + " kg";
+    document.getElementById("muVal").textContent = state.mu.toFixed(2);
+  }
+
+  appliedInput.addEventListener("input", function () { state.applied = parseFloat(appliedInput.value); syncLabels(); render(); });
+  massInput.addEventListener("input", function () { state.mass = parseFloat(massInput.value); syncLabels(); render(); });
+  muInput.addEventListener("input", function () { state.mu = parseFloat(muInput.value); syncLabels(); render(); });
+
+  pauseBtn.addEventListener("click", function () {
+    state.paused = !state.paused;
+    pauseBtn.textContent = state.paused ? "Resume" : "Pause";
+  });
+  resetBtn.addEventListener("click", function () {
+    state.posReal = 0;
+    state.velReal = 0;
+    render();
+  });
+
+  // ---------- physics loop ----------
+  var lastT = null;
+
+  function frame(ts) {
+    if (lastT === null) lastT = ts;
+    var dt = Math.min((ts - lastT) / 1000, 0.05);
+    lastT = ts;
+
+    if (!state.paused) {
+      var result = physicsStep();
+      integrate(dt, result.accel);
+    }
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  syncLabels();
+  render();
+  requestAnimationFrame(frame);
+})();
+</script>

@@ -1,0 +1,61 @@
+// node tests/test_site.js — checks the bank, the answer checker, the lessons and the Gap Buster mapping.
+const fs = require("fs"), path = require("path");
+const site = path.join(__dirname, "..", "site");
+global.window = {};
+require(path.join(site, "data/bank.js"));
+require(path.join(site, "gaps.js"));
+require(path.join(site, "sims.js"));
+const {isCorrect, mark} = require(path.join(site, "check.js"));
+const {BANK, GAPS, SIMS} = global.window;
+const fails = [];
+const check = (cond, msg) => { if (!cond) fails.push(msg); };
+
+// the checker, including things that must be REJECTED
+check(isCorrect("340 m/s", 340) && isCorrect("1 500 m", 1500) && isCorrect("3,920 N", 3920), "units and spaces");
+check(!isCorrect("341", 340) && !isCorrect("34", 340), "whole numbers exact");
+check(isCorrect("0.067 s", 1 / 15) && isCorrect("0.33", 1 / 3) && !isCorrect("0.3", 1 / 3), "rounding");
+check(isCorrect("0.004", 0.004) && !isCorrect("0.008", 0.004), "small numbers");
+check(isCorrect("9.46 x 10^15 m", 9460800000000000) && isCorrect("9.46x10^15", 9460800000000000), "standard form");
+check(isCorrect("1.5 m/s²", 1.5) && isCorrect("-2 m/s^2", -2) && !isCorrect("2 m/s²", -2), "acceleration");
+check(isCorrect("32Ω", 32) && isCorrect("20 °C", 20) && isCorrect("120 kPa", 120), "symbols");
+check(!isCorrect("", 0) && !isCorrect("12 + 3", 12) && !isCorrect("abc", 1), "blank and nonsense");
+
+let questions = 0, wrongs = 0;
+const ids = new Set(), img = i => check(fs.existsSync(path.join(site, i.src)), "missing image " + i.src);
+for (const t of BANK.topics) for (const l of t.levels) {
+  check(l.questions.length > 0, `no questions: ${t.name} / ${l.name}`);
+  for (const q of l.questions) {
+    questions++;
+    const where = `${t.name} / ${l.name} / ${q.id}: ${q.text.slice(0, 60)}`;
+    check(!ids.has(q.id), "duplicate id " + q.id); ids.add(q.id);
+    if (q.img) img(q.img);
+    check(!/\$|\*\*|\\[a-z]{3}|undefined|NaN|\de[+-]\d/.test(JSON.stringify([q.text, q.opts, q.sol])), "markup or e-notation: " + where);
+    if (q.explain) { check(q.points.length >= 1 && q.a, "explain without points: " + where); continue; }
+    if (q.opts) { check(q.opts.includes(q.a), `answer not among options: ${where}`); check(new Set(q.opts).size === q.opts.length, "repeated option: " + where); }
+    check(mark(String(q.a), q, {}).ok, `own answer rejected: ${where}: ${q.a}`);
+    for (const s of q.steps || []) { if (s.img) img(s.img); if (!s.info) check(isCorrect(String(s.a), s.a), `step answer rejected: ${where}: ${s.a}`); }
+    for (const w of q.wrong || []) { wrongs++; check(!mark(String(w.v), q, {}).ok, `common error accepted: ${where}: ${w.v} (answer ${q.a})`); }
+  }
+}
+for (const g of GAPS) for (const [name, skills] of g.from) {
+  const t = BANK.topics.find(x => x.name === name);
+  check(t, `gap ${g.id}: no topic ${name}`);
+  for (const s of skills) check(t && t.levels.some(l => l.name === s), `gap ${g.id}: no skill ${s}`);
+}
+let parts = 0;
+const used = new Set();
+for (const lesson of BANK.lessons) for (const sec of lesson.sections) {
+  parts++;
+  const where = `${lesson.title} / ${sec.title}`;
+  check(sec.teach && sec.refs.length, "empty section: " + where);
+  for (const name of sec.sims) { used.add(name); check(SIMS.list.some(s => s.id === name), `unknown simulation ${name}: ${where}`); }
+  for (const tool of sec.tools) check(fs.existsSync(path.join(site, tool.src)), "missing tool " + tool.src);
+  for (const [id, skill] of sec.refs) check(BANK.topics.find(x => x.id === id)?.levels.some(l => l.name === skill), `unknown skill ${skill}: ${where}`);
+  const html = sec.teach + sec.examples.map(e => e.intro + e.lines.join("")).join("");
+  check(!/\$|\*\*/.test(html), "unconverted markup: " + where);
+  for (const m of html.matchAll(/src="([^"]+)"/g)) check(fs.existsSync(path.join(site, m[1])), "missing lesson image: " + where);
+}
+for (const s of SIMS.list) check(used.has(s.id), "simulation not in any lesson: " + s.id);
+console.log(`${BANK.lessons.length} lessons, ${parts} sections, ${SIMS.list.length} simulations, ${questions} questions, ${wrongs} common errors, ${GAPS.length} gap areas`);
+if (fails.length) { console.log(`${fails.length} FAILURES\n` + fails.slice(0, 30).join("\n")); process.exit(1); }
+console.log("All checks passed");

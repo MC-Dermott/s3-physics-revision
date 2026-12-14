@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S3 Physics revision</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#/"><span class="logo">S3</span><span><strong>Physics</strong><small>S3 · revision</small></span></a>
+    <div class="tools">
+      <span id="tally" class="pill"></span>
+      <a class="btn" href="https://mc-dermott.github.io/physics-course/s3/">Course guide</a>
+      <button class="btn" id="formulaeBtn" type="button">Equations</button>
+      <button class="btn" id="themeBtn" type="button" aria-label="Switch light or dark">◐</button>
+    </div>
+  </div>
+  <nav class="wrap" id="nav">
+    <a href="#/">Home</a><a href="#/learn">Learn</a><a href="#/sims">Simulations</a><a href="#/practice">Practice</a><a href="#/gaps">Gap Buster</a><a href="#/test">Test</a><a href="#/results">Results</a>
+  </nav>
+</header>
+<main class="wrap" id="app"><noscript>This site needs JavaScript switched on.</noscript></main>
+
+<dialog id="formulae">
+  <h2>Relationships sheet</h2>
+  <p><strong>Dynamics:</strong> v = d/t · a = Δv/t · w = mg · F = ma · Δv = v − u</p>
+  <p><strong>Waves:</strong> f = N/t · T = 1/f · v = fλ · v = d/t</p>
+  <p><strong>Electricity:</strong> Q = It · R<sub>T</sub> = R<sub>1</sub> + R<sub>2</sub> + … · 1/R<sub>T</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub> + … · V = IR · P = E/t · P = IV</p>
+  <p class="soft small"><strong>Also used in class (not on the sheet):</strong> P = F/A · T(K) = T(°C) + 273 · E = cmΔT</p>
+  <p class="soft small">g = 9.8 N/kg · speed of sound in air 340 m/s · speed of light 300 000 000 m/s</p>
+  <form method="dialog"><button class="btn primary">Close</button></form>
+</dialog>
+
+<script src="data/bank.js"></script>
+<script src="gaps.js"></script>
+<script src="sims.js"></script>
+<script src="check.js"></script>
+<script src="app.js"></script>
+<script src="search.js"></script>
+</body>
+</html>
