@@ -68,6 +68,11 @@
     const head = add(card, "div", {class: "head"});
     add(head, "h3", {}, `${number} · ${esc(t.name)}`);
     const right = add(head, "div", {class: "row"});
+    if (partsOf(q).some(p => typeof p.a === "number")) {        // a calculation: the equation sheet is one tap away
+      const eq = button(right, "Equations sheet", () => document.getElementById("formulae").showModal());
+      eq.classList.add("eq-btn", "eq"); eq.classList.remove("btn");
+      eq.title = "Open the relationships sheet";
+    }
     add(right, "span", {class: "pill"}, esc(l.name));
     const flag = button(right, store.flags[q.id] ? "⚑ Flagged" : "⚐ Flag", () => {
       if (store.flags[q.id]) delete store.flags[q.id]; else store.flags[q.id] = true;
@@ -705,7 +710,7 @@
     questions.forEach((q, i) => {
       const card = add(app, "article", {class: "card q"});
       header(card, q, i + 1);
-      card.querySelector(".head .row").remove();      // no skill name or flag in a test
+      card.querySelectorAll(".head .row > :not(.eq)").forEach(n => n.remove());      // no skill name or flag in a test
       partsOf(q).forEach((part, j) => {
         if (part.explain || part.plot || part.ray) return;
         const wrap = add(card, "div", {class: q.parts ? "part" : ""});
