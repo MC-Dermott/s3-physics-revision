@@ -58,8 +58,7 @@
   const optsFor = () => ({});
   const placeholder = () => "Your answer";
   function tally() {
-    const right = Object.values(store.done).filter(Boolean).length;
-    document.getElementById("tally").textContent = right ? `${right} questions right` : "";
+    // the running tally is only shown on the Results page now
   }
 
   // ---------------------------------------------------------------- question card
