@@ -127,6 +127,32 @@
     return {kind: "line", ok: true, simple: !(yo[0] === "1" && xo[0] === "1")};
   }
 
+  // how to read the gradient from the units, then compare with the relationships sheet
+  const CMP = {
+    "V|I": "Compare with V = IR. Rearranging gives R = V ÷ I, so the gradient is a resistance.",
+    "d|t": "Compare with d = vt. Rearranging gives v = d ÷ t, so the gradient is a speed.",
+    "w|m": "Compare with w = mg. Rearranging gives g = w ÷ m, so the gradient is the gravitational field strength.",
+    "Q|t": "Compare with Q = It. Rearranging gives I = Q ÷ t, so the gradient is a current.",
+    "F|a": "Compare with F = ma. Rearranging gives m = F ÷ a, so the gradient is a mass.",
+    "E|t": "Compare with P = E ÷ t. The gradient is E ÷ t, so it is a power.",
+    "v|t": "Compare with a = Δv ÷ t. The gradient is a speed ÷ a time, so it is an acceleration.",
+    "p|T": "For a fixed volume of gas, p ÷ T is constant (the pressure law). The gradient is that constant, p ÷ T.",
+    "V|T": "For a gas at constant pressure, V ÷ T is constant (Charles' law). The gradient is that constant, V ÷ T.",
+    "P|I": "Compare with P = IV. Rearranging gives V = P ÷ I, so the gradient is a voltage.",
+    "p|V": "For a fixed mass of gas at constant temperature, p × V is constant (Boyle's law). The gradient is that constant, p × V.",
+    "I|R": "Compare with V = IR. The gradient is I × R, which is a voltage.",
+    "f|λ": "Compare with v = fλ. The gradient is f × λ, which is a wave speed.",
+    "t|v": "Compare with d = vt. The gradient is t × v, which is a distance.",
+    "a|m": "Compare with F = ma. The gradient is a × m, which is a force.",
+  };
+  /* Explains the gradient from the quantities that make it up, then compares with the equation. */
+  function gradientWhy(e) {
+    const base = e.type === "direct"
+      ? `The gradient is the change in ${e.y.n} ÷ the change in ${e.x.n} (${e.y.u} ÷ ${e.x.u}), so on this graph it is ${e.y.n} ÷ ${e.x.n}.`
+      : `The gradient is the change in ${e.y.n} ÷ the change in 1/${e.x.s}, which works out as ${e.y.n} × ${e.x.n}.`;
+    return `${base} ${CMP[e.y.s + "|" + e.x.s] || ""}`;
+  }
+
   const quantities = e => e.type === "direct" ? `${e.y.s} ∝ ${e.x.s}` : `${e.y.s} ∝ 1/${e.x.s}`;
   const rule = e => e.type === "direct"
     ? `When ${e.x.n} doubles, ${e.y.n} doubles too, so ${e.y.s} is directly proportional to ${e.x.s}. Plot ${e.y.s} against ${e.x.s}.`
@@ -260,16 +286,12 @@
         }));
       });
     }
-    const gradNote = d => {
-      const e = d.e;
-      return e.type === "direct" ? `This graph is ${e.y.s} against ${e.x.s}, and ${e.y.s} = (gradient) × ${e.x.s}. Compare that with the equation that links them: the gradient is ${e.k.opt}.`
-        : `This graph is ${e.y.s} against 1/${e.x.s}, and ${e.y.s} = (gradient) × 1/${e.x.s}. Compare that with the equation that links them: the gradient is ${e.k.opt}.`;
-    };
+    const gradNote = d => gradientWhy(d.e);
     const show = () => ({axes, relation, gradient})[id](items[i]);
     show();
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 
-  const api = {run, ENTRIES, make, vals, throughOrigin, judgeAxes, consts, graph, fmt, OPTS};
+  const api = {gradientWhy, run, ENTRIES, make, vals, throughOrigin, judgeAxes, consts, graph, fmt, OPTS};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.PROP = api;
 })(typeof window !== "undefined" ? window : globalThis);
