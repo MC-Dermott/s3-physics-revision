@@ -9,8 +9,10 @@ from content.explain_s3 import TOPICS, QUESTIONS
 SRC = Path.home() / "Library/CloudStorage/OneDrive-GlowScotland/Resources/Physics/Higher/Explain trainer/src"
 SITE = Path(__file__).resolve().parent.parent / "site"
 
-MENU = """function setMenu(){
- const el=document.getElementById('menu');if(el)el.innerHTML='<a href="index.html">← S3 revision site</a>';
+MENU = """function setMenu(page){
+ const el=document.getElementById('menu');if(!el)return;
+ el.innerHTML=[['index.html#/gym','← Skills Gym',''],['explain.html','Explain questions','explain'],['flashcards.html','Key principle flashcards','flashcards']]
+  .map(p=>'<a href="'+p[0]+'"'+(p[2]&&p[2]===page?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>').join('');
 }
 """
 
@@ -46,3 +48,20 @@ def build():
     # every revision site shares one web address, so this page needs its own saved-progress names
     page = page.replace("higherExplainTrainer.", "s3phys.explain.").replace("explainTrainer.", "s3phys.trainer.")
     (SITE / "explain.html").write_text(page)
+    build_flashcards(page, pio)
+
+
+def build_flashcards(explain_page, pio):
+    """The key-principle flashcards (same data and stylesheet as the Explain trainer), S3 only, no open-ended."""
+    f = (SRC / "flash_template.html").read_text()
+    style = re.search(r"<style>(.*?)</style>", explain_page, re.S).group(1)
+    for old, new in [("/*__PROGIO__*/", pio), ("/*__STYLE__*/", style), ("/*__DATA__*/", data()),
+                     ("if(!COURSES[k])k='higher';", "k='s3';"), ("courseBar();\n{const p", "{const p")]:
+        if old not in f:
+            raise RuntimeError(f"the flashcards template has changed: {old!r} not found")
+        f = f.replace(old, new)
+    f = f.replace("setCourse(k||'higher')", "setCourse('s3')")
+    f = f.replace("</style>", "#courses{display:none}\n</style>", 1)
+    f = re.sub(r"<footer>.*?</footer>", "<footer>Your progress is saved in this browser only.</footer>", f, flags=re.S)
+    f = f.replace("higherExplainTrainer.", "s3phys.explain.").replace("explainTrainer.", "s3phys.trainer.")
+    (SITE / "flashcards.html").write_text(f)

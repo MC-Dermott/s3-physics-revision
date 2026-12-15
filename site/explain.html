@@ -84,7 +84,6 @@ footer{text-align:center;color:var(--mute);font-size:.82rem;padding:20px}
 <main id="app"></main>
 <footer>Your progress is saved in this browser only.</footer>
 
-<script src="pen.js"></script>
 <script>
 /* ───────────────────────── DATA (inlined from src/data_*.js by build.py) ───────────────────────── */
 /* Save / move progress: export the browser's saved progress to a file, import it on another device. Shared by both pages. */
@@ -119,8 +118,10 @@ const PIO={
  }
 };
 
-function setMenu(){
- const el=document.getElementById('menu');if(el)el.innerHTML='<a href="index.html">← S3 revision site</a>';
+function setMenu(page){
+ const el=document.getElementById('menu');if(!el)return;
+ el.innerHTML=[['index.html#/gym','← Skills Gym',''],['explain.html','Explain questions','explain'],['flashcards.html','Key principle flashcards','flashcards']]
+  .map(p=>'<a href="'+p[0]+'"'+(p[2]&&p[2]===page?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>').join('');
 }
 
 const COURSES={};

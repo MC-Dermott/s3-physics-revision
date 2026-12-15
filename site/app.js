@@ -484,8 +484,7 @@
       <div class="grid">
         <a class="card" href="#/learn"><h3>Learn</h3><p class="soft">Short notes and worked examples.</p></a>
         <a class="card" href="#/sims"><h3>Simulations</h3><p class="soft">Move the sliders and see what happens.</p></a>
-        <a class="card" href="#/gym"><h3>Skills Gym</h3><p class="soft">Matching games and quick drills on the skills you use everywhere.</p></a>
-        <a class="card" href="explain.html"><h3>Explain trainer</h3><p class="soft">Pick the key principle, then build and mark explanations.</p></a>
+        <a class="card" href="#/gym"><h3>Skills Gym</h3><p class="soft">Matching games, proportional thinking, explain questions and quick drills.</p></a>
         <a class="card" href="#/practice"><h3>Practice</h3><p class="soft">Try questions. Get help if you are stuck.</p></a>
         <a class="card" href="#/gaps"><h3>Gap Buster</h3><p class="soft">Fix the mistakes people often make.</p></a>
         <a class="card" href="#/test"><h3>Test</h3><p class="soft">Timed, no help, marked at the end with what to revise.</p></a>
@@ -587,6 +586,9 @@
       `<div class="grid">${GAMES.map(([id, name, what]) => `<a class="card" href="tap.html?pack=${id}"><h3>${name}</h3><p class="soft">${what}</p></a>`).join("")}</div>` +
       `<h2>Proportional thinking</h2><p class="soft">Straight lines through the origin: what to plot, what the graph tells you, and what the gradient means.</p>` +
       `<div class="grid">${PROP_ACTIVITIES.map(([id, name, what]) => `<a class="card" href="#/gym/${id}"><h3>${name}</h3><p class="soft">${what}</p>${store.best["prop-" + id] ? `<div class="soft small">Best: ${store.best["prop-" + id]} out of 8</div>` : ""}</a>`).join("")}</div>` +
+      `<h2>Explain questions</h2><p class="soft">Pick the key principle, then build and mark an explanation. Learn the key principles with flashcards.</p>` +
+      `<div class="grid"><a class="card" href="explain.html"><h3>Explain question trainer</h3><p class="soft">Choose the key principle, link it to the situation and mark your answer.</p></a>` +
+      `<a class="card" href="flashcards.html"><h3>Key principle flashcards</h3><p class="soft">Learn the key ideas and definitions that explain answers are built from.</p></a></div>` +
       `<h2>Skills</h2>`;
     for (const t of B.topics.filter(t => t.unit === "Skills")) {
       const card = add(app, "div", {class: "card q"});

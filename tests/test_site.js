@@ -101,6 +101,11 @@ for (const r of course.raw) {
   const t = course.topics.find(t => t.k === r[0]);
   check(t && t.pr[r[4]] && r[5].length === 4 && new Set(r[5]).size === 4 && r[6].length >= 2 && !r[10], "explain trainer question: " + r[2]);
 }
+// the flashcards page (also in the Skills Gym) parses and is S3 only
+const flash = require("fs").readFileSync(path.join(site, "flashcards.html"), "utf8");
+try { new Function(flash.slice(flash.lastIndexOf("<script>") + 8, flash.lastIndexOf("</script>"))); } catch (e) { check(false, "flashcards.html script: " + e.message); }
+check(/COURSES\.s3=/.test(flash) && !/COURSES\.(higher|n5|ah)=/.test(flash) && !/higherExplainTrainer|explainTrainer\./.test(flash), "flashcards page data");
+check(/Skills Gym/.test(trainer) && /flashcards\.html/.test(trainer) && /explain\.html/.test(flash), "trainer menus link to the Skills Gym and each other");
 // the matching games in the Skills Gym
 const tap = require("fs").readFileSync(path.join(site, "tap.html"), "utf8");
 try { new Function(tap.slice(tap.lastIndexOf("<script>") + 8, tap.lastIndexOf("</script>"))); } catch (e) { check(false, "tap.html script: " + e.message); }
