@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explain Question Trainer</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#d9dee8;--bg:#f5f7fb;--card:#fff;--acc:#2456c7;--accbg:#e8eefc;
+--ok:#1b7f4b;--okbg:#e4f5ec;--bad:#b3261e;--badbg:#fdeceb;--warn:#a65a00;--warnbg:#fff3e0;--prin:#c2570c;--prinbg:#fff1e6}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#14234b;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:1.25rem}
+ select{max-width:100%}
+ .menu{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 12px;padding:0 0 10px;border:0;border-bottom:1px solid #3a4c82;background:transparent;position:static}
+ .menu a{color:#dbe4ff;text-decoration:none;padding:6px 12px;border-radius:8px;font-size:.92rem}
+ .menu a:hover{background:#24386b}
+ .menu a.on{background:#fff;color:#14234b;font-weight:700}
+header p{margin:2px 0 0;color:#c4d0f0;font-size:.9rem}
+#courses{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#courses button{border:1px solid #6f86c9;background:transparent;color:#dbe4ff;padding:5px 14px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
+#courses button.on{background:#fff;color:#14234b;border-color:#fff;font-weight:700}
+.rad{display:flex;gap:9px;align-items:flex-start;margin:6px 0;cursor:pointer}.rad input{margin-top:5px;transform:scale(1.2)}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:999px;font:inherit;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+h2{margin:0 0 8px;font-size:1.15rem}h3{margin:14px 0 6px;font-size:1rem}
+.mute{color:var(--mute);font-size:.92rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,button.btn,textarea{font:inherit}
+select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
+button.btn{background:var(--acc);color:#fff;border:0;padding:9px 16px;border-radius:8px;cursor:pointer}
+button.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+button.btn:disabled{opacity:.45;cursor:default}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}
+.lv{border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:var(--ink)}
+.lv.on{border-color:var(--acc);background:var(--accbg)}
+.lv b{display:block}
+.ctx{background:#f0f2f7;border-left:4px solid #8a94ab;padding:9px 12px;border-radius:4px;margin:8px 0}
+.qtext{font-weight:600;margin:8px 0}
+.src{font-size:.82rem;color:var(--mute)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px}
+.tag.sqa{background:#e3edff;color:#1c43a0}.tag.own{background:#efe6fb;color:#6b2fb0}
+.marks{float:right;font-size:.85rem;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.tip{background:var(--warnbg);border:1px solid #f3d29b;border-radius:8px;padding:8px 12px;font-size:.92rem;margin:8px 0}
+.step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.step h3{margin:0 0 6px}
+.badge{display:inline-block;background:var(--prinbg);color:var(--prin);border-radius:6px;padding:1px 8px;font-size:.8rem;font-weight:700;margin-right:6px}
+.badge.b2{background:var(--accbg);color:var(--acc)}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;margin:7px 0;font:inherit;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+textarea{width:100%;min-height:110px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+.reveal{background:var(--okbg);border:1px solid #a9dcc0;border-radius:8px;padding:9px 12px;margin:8px 0}
+.reveal.prin{background:var(--prinbg);border-color:#f2c9a6}
+.fb{margin:8px 0;padding:8px 12px;border-radius:8px}
+.fb.ok{background:var(--okbg);color:#12562f}.fb.no{background:var(--badbg);color:#7a1a14}
+.pt{display:flex;gap:9px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.pt input{margin-top:5px;transform:scale(1.2)}
+.chain{list-style:none;padding:0;margin:8px 0}.chain li{border:2px solid var(--ok);background:var(--okbg);border-radius:9px;padding:8px 12px;margin:6px 0}.chain li.ph{border:2px dashed var(--line);background:#fff;color:var(--mute)}
+.avoid{background:var(--badbg);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.92rem}
+.score{font-size:1.1rem;font-weight:700}
+ul.pr{margin:6px 0;padding-left:20px}ul.pr li{margin:6px 0}
+.tcard{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{font-size:.78rem;padding:1px 8px;border-radius:999px;background:var(--accbg);color:var(--acc);margin-left:4px;white-space:nowrap}
+.pill.done{background:var(--okbg);color:var(--ok)}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+.unit{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+.seg{display:block;padding:5px 8px;margin:4px 0;border-radius:6px;border-left:5px solid transparent}
+.seg.good{background:#e7f6ec;border-color:#1b7f4b}.seg.bad{background:#fdeaea;border-color:#b3261e}
+.mkrow{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:5px 0;background:#fff}
+.mkrow.ok{border-color:#1b7f4b;background:#f1fbf5}.mkrow.no{border-color:#b3261e;background:#fff4f4}
+footer{text-align:center;color:var(--mute);font-size:.82rem;padding:20px}
+#courses,label:has(#source),label:has(#fs),.tag.own,.tag.sqa{display:none}
+</style>
+</head>
+<body>
+<header><nav class="menu" id="menu" aria-label="Trainers"></nav><h1 id="h1">Explain Question Trainer</h1><p id="sub"></p><div id="courses"></div></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer>Your progress is saved in this browser only.</footer>
+
+<script>
+/* ───────────────────────── DATA (inlined from src/data_*.js by build.py) ───────────────────────── */
+/* Save / move progress: export the browser's saved progress to a file, import it on another device. Shared by both pages. */
+const PIO={
+ keys:['s3phys.explain.v1','s3phys.trainer.flash.v1','s3phys.trainer.flash.limit','s3phys.trainer.open.v1','s3phys.trainer.mark.v1','s3phys.trainer.markopen.v1','s3phys.trainer.course'],
+ html(){return '<div class="card"><h2>Save or move my progress</h2><p class="mute">Your progress is stored only in this browser on this device. Download a file to back it up, or to carry it to another device or browser, then load it there. It covers both the Explain Question Trainer and the flashcards, for every course. Loading a file replaces the progress already saved on that device.</p><div class="row"><button class="btn" id="pioExp">Download my progress</button><label class="btn ghost" style="cursor:pointer">Load a progress file<input type="file" id="pioImp" accept=".json,application/json" hidden></label></div><div id="pioMsg" class="mute" style="margin-top:8px"></div></div>'},
+ say(t,bad){const m=document.getElementById('pioMsg');if(m){m.textContent=t;m.style.color=bad?'#b3261e':'#1b7f4b'}},
+ wire(){
+  const ex=document.getElementById('pioExp'),im=document.getElementById('pioImp');if(!ex||!im)return;
+  ex.onclick=()=>{
+   const data={};try{PIO.keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v})}catch(e){return PIO.say('This browser is blocking saved progress, so there is nothing to download.',true)}
+   if(!Object.keys(data).length)return PIO.say('No progress saved in this browser yet.',true);
+   const blob=new Blob([JSON.stringify({app:'explain-trainer-progress',version:1,saved:new Date().toISOString(),data})],{type:'application/json'});
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='explain-trainer-progress-'+new Date().toISOString().slice(0,10)+'.json';
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+   PIO.say('Downloaded. Keep the file somewhere safe, then use “Load a progress file” on any other device.');
+  };
+  im.onchange=()=>{
+   const f=im.files[0];if(!f)return;if(f.size>5e6)return PIO.say('That file is too big to be a progress file.',true);
+   const rd=new FileReader();
+   rd.onload=()=>{
+    let j;try{j=JSON.parse(rd.result)}catch(e){return PIO.say('That is not a progress file (it could not be read).',true)}
+    if(!j||j.app!=='explain-trainer-progress'||!j.data||typeof j.data!=='object')return PIO.say('That is not a progress file from this trainer.',true);
+    const ks=Object.keys(j.data).filter(k=>PIO.keys.includes(k));if(!ks.length)return PIO.say('The file contains no progress.',true);
+    for(const k of ks){if(typeof j.data[k]!=='string')return PIO.say('The file looks damaged.',true);if(k.endsWith('.v1')){try{JSON.parse(j.data[k])}catch(e){return PIO.say('The file looks damaged.',true)}}}
+    if(!confirm('Replace the progress saved on this device with the file from '+(j.saved||'').slice(0,10)+'?'))return;
+    try{ks.forEach(k=>localStorage.setItem(k,j.data[k]))}catch(e){return PIO.say('This browser would not save the progress.',true)}
+    location.reload();
+   };
+   rd.readAsText(f);im.value='';
+  };
+ }
+};
+
+function setMenu(page){
+ const el=document.getElementById('menu');if(!el)return;
+ el.innerHTML=[['index.html#/gym','← Skills Gym',''],['explain.html','Explain questions','explain'],['flashcards.html','Key principle flashcards','flashcards']]
+  .map(p=>'<a href="'+p[0]+'"'+(p[2]&&p[2]===page?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>').join('');
+}
+
+const COURSES={};
+COURSES.s3={"name": "S3 Physics", "short": "S3", "idp": "s3_", "topics": [{"k": "f1", "u": "Motion and Forces", "n": "Forces and Newton’s laws", "pr": ["Newton’s first law: if the forces on an object are balanced it stays at rest or moves at a constant velocity.", "Newton’s second law: an unbalanced force makes an object accelerate in the direction of the force, F = ma.", "Newton’s third law: if A pushes on B, B pushes back on A with an equal force in the opposite direction.", "Air resistance gets bigger as speed increases, and the speed is steady once it balances the other force."]}, {"k": "f2", "u": "Motion and Forces", "n": "Speed and measuring", "pr": ["Instantaneous speed is found by timing over a very short distance; average speed uses the whole journey.", "Human reaction time causes a large error when the time being measured is very short.", "The area under a speed-time graph is the distance travelled and its gradient is the acceleration."]}, {"k": "f3", "u": "Motion and Forces", "n": "Weight and mass", "pr": ["Weight is the force of gravity on an object: it depends on mass and gravitational field strength (w = mg).", "Mass is the amount of matter in an object and is the same everywhere.", "For the same force, a smaller mass has a bigger acceleration."]}, {"k": "w1", "u": "Waves, Sound and Light", "n": "Waves and diffraction", "pr": ["Longer wavelength waves diffract (bend round obstacles and through gaps) more than shorter ones.", "Waves transfer energy without transferring matter.", "Wave speed = frequency × wavelength, so at a fixed speed a higher frequency means a shorter wavelength."]}, {"k": "w2", "u": "Waves, Sound and Light", "n": "Sound", "pr": ["Sound is a longitudinal wave that needs particles to travel.", "Light travels very much faster than sound.", "An echo is reflected sound, which travels there and back."]}, {"k": "w3", "u": "Waves, Sound and Light", "n": "Light and the eye", "pr": ["A concave lens spreads light rays apart and a convex lens brings them together.", "Light changes speed, and can change direction, when it passes from one material into another (refraction).", "The angle of incidence equals the angle of reflection; a rough surface has normals pointing in many directions."]}, {"k": "e1", "u": "Electricity", "n": "Series and parallel circuits", "pr": ["In a series circuit the current is the same everywhere and the supply voltage is shared between the components.", "In a parallel circuit every branch has the full supply voltage and the branch currents add up to the supply current.", "Adding resistors in series increases the total resistance; adding them in parallel decreases it."]}, {"k": "e2", "u": "Electricity", "n": "Electronics", "pr": ["In a voltage divider the larger resistance has the larger share of the supply voltage.", "The resistance of a thermistor goes down as temperature goes up.", "The resistance of an LDR goes down as the light gets brighter.", "A transistor switches on when the voltage across its input reaches about 0.7 V."]}, {"k": "g1", "u": "Gases and Heat", "n": "Pressure and gases", "pr": ["Pressure is the force on each square metre: P = F/A.", "Gas pressure is caused by particles colliding with the walls of the container.", "The higher the temperature of a gas, the faster its particles move."]}, {"k": "g2", "u": "Gases and Heat", "n": "Moving heat", "pr": ["Conduction passes heat from particle to particle, so materials with trapped gas are poor conductors.", "Convection: warm fluid rises and cooler fluid sinks, carrying heat with it.", "Radiation needs no particles; matt black surfaces absorb and give out heat radiation best."]}, {"k": "s1", "u": "Space", "n": "Space", "pr": ["Red shift of light from distant galaxies shows they are moving away from us.", "A light year is the distance light travels in one year, so we see distant objects as they were in the past.", "Newton’s third law: a rocket pushes gas one way and the gas pushes the rocket the other way.", "Newton’s first law: with no unbalanced force an object keeps moving at a constant velocity."]}], "raw": [["f1", "Original question", "A skydiver jumps from a plane. A few seconds later they stop speeding up.", "Explain why the skydiver reaches a steady speed.", 3, ["Air resistance grows as the skydiver speeds up until it equals the weight, so the forces are balanced and the speed stays steady.", "Gravity gets weaker as the skydiver falls, so they stop speeding up.", "Air resistance becomes bigger than the weight and stays bigger, which holds the speed steady.", "The skydiver runs out of force, so they can only move at a steady speed."], ["As the speed increases the air resistance increases.", "Air resistance becomes equal to the weight.", "The forces are balanced, so the speed is constant."], "Do not say the forces “stop”: they are still there but balanced."], ["f1", "Original question", "A lorry and a car have the same engine force. The lorry has a much larger mass.", "Explain why the car has the greater acceleration.", 1, ["a = F/m: with the same unbalanced force, the car’s smaller mass gives it a bigger acceleration.", "The car is lighter so it has a bigger engine force.", "The lorry has more weight pushing it backwards along the road.", "Heavier things always move more slowly."], ["The unbalanced force is the same on both.", "The car has less mass.", "So, from F = ma, the car has a greater acceleration."], "Compare both mass and acceleration; do not just say “it is lighter”."], ["f1", "Original question", "A swimmer pushes their feet against the wall of a pool at the start of a length.", "Explain why the swimmer moves away from the wall.", 2, ["The swimmer pushes on the wall and the wall pushes back on the swimmer with an equal force, which makes the swimmer accelerate.", "The swimmer’s push bounces off the water and comes back to them.", "The wall pushes harder than the swimmer does, so the swimmer wins.", "The two forces cancel on the swimmer, so the water carries them."], ["The swimmer pushes on the wall.", "The wall pushes on the swimmer with an equal force in the opposite direction.", "This force makes the swimmer accelerate away."], "The two forces act on different objects, so they do not cancel each other."], ["f2", "Original question", "A pupil measures the speed of a trolley at one point, first with a stopwatch and then with a light gate.", "Explain why the light gate gives a better result.", 1, ["The card passes in a very short time, so reaction time would cause a large error; the light gate starts and stops timing automatically.", "A light gate is better because it is electrical and uses more energy.", "A stopwatch cannot measure times shorter than one minute.", "The light gate makes the trolley move at a steadier speed."], ["The time being measured is very short.", "Human reaction time would cause a large error.", "The light gate times automatically, so there is no reaction time."], "“It is more accurate” on its own earns nothing: say why."], ["f2", "Original question", "A car’s journey takes 30 minutes. Its average speed was 40 km/h but a speed camera recorded 60 km/h.", "Explain how both values can be correct.", 0, ["The camera measured the instantaneous speed over a very short distance, while the average is total distance ÷ total time for the whole journey, which included slower parts.", "The camera must be wrong, because a car only has one speed.", "The average speed is always the fastest speed reached.", "The camera measures distance and the car measures time."], ["The camera measures speed at one instant.", "The average speed is for the whole journey.", "The car was slower than 60 km/h for some of the time."], null], ["f3", "Original question", "An astronaut takes a tool bag from the Earth to the Moon.", "Explain why the bag is easier to lift on the Moon.", 0, ["The gravitational field strength is smaller on the Moon, so the bag’s weight is smaller although its mass is the same.", "The bag has less mass on the Moon, so it is easier to lift.", "There is no gravity on the Moon.", "The bag’s weight is the same but the astronaut becomes stronger."], ["g is smaller on the Moon.", "The mass of the bag does not change.", "So its weight (w = mg) is smaller."], "Never say the mass changes."], ["w1", "Original question", "A house behind a hill receives long wave radio well, but the mobile phone signal is poor.", "Explain this.", 0, ["The radio waves have a much longer wavelength, so they diffract more round the hill and reach the house.", "Radio waves travel faster than mobile phone signals, so they get over the hill first.", "The hill reflects radio waves down into the house.", "Short waves diffract more, so the phone signal misses the house."], ["Radio waves have a longer wavelength than phone signals.", "Longer waves diffract more.", "So the radio waves bend round the hill to the house."], "Use the word diffract; “bounce” is wrong."], ["w1", "Original question", "A cork floats on a pond. Ripples pass it.", "Explain why the cork bobs up and down but does not travel to the bank.", 1, ["The wave carries energy across the pond but not the water, so the cork only oscillates about one position.", "The cork is too heavy for the wave to carry it.", "The water moves to the bank but slides underneath the cork.", "The ripples are longitudinal, so they only move things up and down."], ["Waves transfer energy, not matter.", "The water (and cork) only oscillate about a fixed position."], null], ["w2", "Original question", "In a film set in space, an explosion is heard loudly by a crew in a nearby spaceship.", "Explain why this could not happen.", 0, ["Space is a vacuum with no particles to vibrate, so sound cannot travel from the explosion to the other ship.", "Sound travels too slowly in space to reach the ship.", "The explosion would be too hot for sound to be made.", "Sound only travels in gases, and space is a different gas."], ["Sound needs particles to travel.", "Space is a vacuum (has no particles).", "So the sound cannot reach the ship."], null], ["w2", "Original question", "A pupil watches a firework burst far away.", "Explain why they see the flash before they hear the bang.", 1, ["Light travels much faster than sound, so the light reaches the pupil almost at once while the sound takes longer.", "The flash happens before the bang is made.", "Eyes react more quickly than ears.", "Sound travels faster but has to bend round more things."], ["The light and sound are produced at the same time.", "Light travels much faster than sound.", "So the sound arrives later."], null], ["w3", "Original question", "A pupil can read a book clearly but the board at the front of the class looks blurred.", "Explain how glasses help.", 0, ["The eye focuses distant light in front of the retina; a concave lens spreads the rays a little first, so they focus on the retina.", "A convex lens brings the rays together sooner, so the board looks closer.", "The glasses magnify the board until it is big enough to see.", "The lens stops some light so that the image is sharper."], ["The pupil is short-sighted: distant light focuses in front of the retina.", "A concave lens is used.", "It spreads the rays so they focus on the retina."], "Say where the light focuses before and after."], ["w3", "Original question", "A pupil can see their face in still water but not when the water is rippled.", "Explain why.", 2, ["Still water is smooth so parallel rays stay together after reflecting; on rippled water the normals point different ways, so the rays scatter.", "Rippled water absorbs all the light.", "The law of reflection does not work on moving water.", "Still water refracts the light back but ripples do not."], ["Smooth water reflects rays in an orderly way, giving an image.", "Ripples make the surface point in different directions.", "Each ray still obeys the law of reflection but the rays are scattered."], "The law of reflection still holds for every ray."], ["e1", "Original question", "The lamps in a house are connected in parallel, not in series.", "Explain why.", 1, ["In parallel each lamp gets the full mains voltage and has its own path, so one can be switched off or fail without the others going out.", "In parallel the lamps share the voltage, so less electricity is used.", "In series each lamp would get the full voltage and blow.", "Parallel circuits have the same current in every lamp."], ["Each lamp has the full supply voltage.", "Each lamp is on its own branch, so it works independently."], null], ["e1", "Original question", "A lamp is connected to a battery. A second identical lamp is added in series.", "Explain why the first lamp becomes dimmer.", 0, ["The supply voltage is now shared and the current is smaller, so each lamp is given less power.", "The first lamp uses up the current before it reaches the second.", "The battery’s voltage halves when a lamp is added.", "The second lamp takes all of the voltage."], ["The total resistance increases, so the current is smaller.", "The voltage is shared between the two lamps.", "So each lamp has less power and is dimmer."], "Current is not “used up”."], ["e2", "Original question", "A circuit uses an LDR and a transistor to switch on a lamp at night.", "Explain how the circuit works.", 0, ["As it gets darker the LDR’s resistance rises, so the voltage across it rises; at 0.7 V the transistor switches on and the lamp lights.", "As it gets darker the LDR’s resistance falls, so more current lights the lamp.", "The transistor senses the dark and makes its own voltage.", "The LDR makes electricity from the little light that is left."], ["It gets darker so the resistance of the LDR increases.", "The voltage across the LDR increases.", "At 0.7 V the transistor switches on.", "So the lamp lights."], "Give the whole chain in order."], ["e2", "Original question", "A fire alarm uses a thermistor at the top of a voltage divider, with a resistor at the bottom connected to a transistor.", "Explain how the alarm comes on in a fire.", 0, ["As temperature rises the thermistor’s resistance falls, so the resistor gets a bigger share of the voltage; at 0.7 V the transistor switches on the alarm.", "As temperature rises the thermistor’s resistance rises, so the resistor gets more voltage.", "The heat makes a current in the thermistor which rings the alarm.", "The thermistor switches on at 0.7 °C."], ["The temperature rises so the thermistor’s resistance falls.", "The voltage across the resistor increases.", "At 0.7 V the transistor switches on.", "So the alarm sounds."], null], ["g1", "Original question", "A tractor has very wide tyres.", "Explain why it does not sink far into soft ground.", 0, ["The wide tyres give a larger area, so the same weight produces a smaller pressure on the ground.", "Wide tyres make the tractor lighter.", "A bigger area gives a bigger pressure, which holds the tractor up.", "Wide tyres reduce the gravity on the tractor."], ["The area in contact with the ground is larger.", "The weight is the same.", "So the pressure is smaller."], null], ["g1", "Original question", "A sealed metal can of gas is warmed. Its volume stays the same.", "Explain why the pressure inside increases.", 2, ["The particles move faster, so they hit the walls more often and harder, which increases the pressure.", "The particles get bigger and push on the walls.", "More particles are made by the heat.", "Heat rises and pushes on the lid of the can."], ["The particles gain kinetic energy and move faster.", "They hit the walls more often.", "They hit with more force, so the pressure increases."], "Particles do not expand."], ["g2", "Original question", "Loft insulation is made of fibres with a lot of air trapped between them.", "Explain how it keeps a house warm.", 0, ["Trapped air is a poor conductor and cannot move far, so little heat is lost through the roof by conduction or convection.", "The air heats the house by radiation.", "The fibres make heat of their own.", "Air is a good conductor, so it spreads the heat round the loft."], ["Air is a poor conductor.", "The air is trapped, so convection currents cannot form.", "So less heat is lost."], null], ["g2", "Original question", "A heater is placed near the floor of a room, not near the ceiling.", "Explain why.", 1, ["Air warmed by the heater rises and cooler air sinks to take its place, so a convection current warms the whole room.", "Heat only travels upwards by conduction.", "Cold air rises to the heater from the ceiling.", "Radiation cannot travel downwards."], ["The warmed air rises.", "Cooler air sinks to replace it.", "This convection current heats the whole room."], "Say that warm air rises, not that “heat rises”."], ["s1", "Original question", "Astronomers find that light from distant galaxies is red shifted.", "Explain what this tells us about the Universe.", 0, ["The red shift shows the galaxies are moving away from us, so the Universe is expanding, which supports the Big Bang theory.", "The galaxies are hot enough to glow red.", "The galaxies are moving towards us and getting brighter.", "Red light travels more slowly from far away."], ["Red shift shows the galaxies are moving away.", "So the Universe is expanding.", "This is evidence for the Big Bang."], null], ["s1", "Original question", "A star is 500 light years away.", "Explain why we might be seeing a star that no longer exists.", 1, ["The light we see left the star 500 years ago, so anything that happened to the star since then has not reached us yet.", "A light year is 500 years of time, so the star is 500 years old.", "Starlight travels instantly, so we see the star as it is now.", "The star is too small to still be there."], ["The light takes 500 years to reach us.", "We see the star as it was 500 years ago.", "It could have changed since the light left."], "A light year is a distance."], ["s1", "Original question", "A probe far from any star or planet switches off its engine.", "Explain why it does not slow down.", 3, ["There is no friction or other unbalanced force on it, so it carries on at a constant velocity.", "Its engine force stays inside the probe and keeps pushing it.", "There is no mass in space, so it cannot slow down.", "Space pulls the probe along."], ["There are no unbalanced forces (no friction in space).", "So it keeps moving at a constant velocity."], null]]};
+/* "Mark an answer" tab for the Explain trainer: be the examiner and tick the marks a made-up pupil answer earns.
+   Self-contained (own helpers and storage key); the host page calls MKE.show(course, courseKey) to draw it into #app. */
+const MKE=(function(){
+const SK='s3phys.trainer.mark.v1';
+let ST={};try{ST=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let C,CKEY,QS,TOP,A=null,F={src:'all',topic:'all'},INIT=null;
+function init(c,k){
+ if(INIT===k)return;INIT=k;C=c;CKEY=k;TOP={};C.topics.forEach(t=>TOP[t.k]=t);
+ QS=C.raw.map((r,i)=>({i,id:C.idp+i,t:r[0],src:r[1],ctx:r[2],q:r[3],links:r[5],pts:r[6],avoid:r[7]||null,gate:!!r[8],orig:/^Original/.test(r[1]),open:r[10]==='open'}))
+  .filter(q=>!q.open&&q.pts.length>=2&&q.links.length>1);
+ ST[k]=ST[k]||{n:0,exact:0,judged:0,right:0,over:0,under:0,seen:{}};
+ A=null;F.topic='all';
+}
+const app={set html(v){$('#app').innerHTML=v+statsHTML();wireStats()}};
+const tagOf=q=>q.orig?'<span class="tag own">Original question</span>':'<span class="tag sqa">SQA past paper</span>';
+function pool(){return QS.filter(q=>(F.src==='all'||(F.src==='sqa'?!q.orig:q.orig))&&(F.topic==='all'||q.t===F.topic))}
+function pick(){
+ const p=pool();if(!p.length)return null;
+ const seen=ST[CKEY].seen;
+ // least-recently-marked questions first
+ return shuffle(p).sort((a,b)=>(seen[a.id]||0)-(seen[b.id]||0))[0];
+}
+// Build a made-up pupil answer: some marking points, in order, plus (usually) one common mistake.
+function build(q){
+ const n=q.pts.length;let inc;
+ const r=Math.random();
+ if(r<.2)inc=q.pts.map((_,i)=>i);                       // full marks
+ else{const k=1+Math.floor(Math.random()*(n-1));inc=shuffle(q.pts.map((_,i)=>i)).slice(0,k).sort((a,b)=>a-b)}
+ const segs=inc.map(i=>({t:q.pts[i],pt:i}));
+ let wrong=null;
+ if(Math.random()<.65||!inc.length){wrong=q.links[1+Math.floor(Math.random()*(q.links.length-1))];
+  segs.splice(Math.floor(Math.random()*(segs.length+1)),0,{t:wrong,pt:-1})}
+ const gateFail=q.gate&&!inc.includes(0);
+ const earned=gateFail?[]:inc;
+ return {q,segs,inc,earned,gateFail,ticks:{},done:false};
+}
+function mark(){
+ if(!A){
+  const topics=C.topics.filter(t=>QS.some(q=>q.t===t.k));
+  app.html=`<div class="card"><h2>Mark a pupil’s answer</h2>
+  <p>You will see a question, its marking points and a pupil’s answer. <b>Tick the marks you would award</b>, but only for points the answer clearly makes. Some answers include a mistaken statement that earns nothing, and in some questions a wrong first point means no marks at all. Then see how your marking compares.</p>
+  <div class="row"><label>Topic <select id="ft"><option value="all">All topics</option>${topics.map(t=>`<option value="${t.k}" ${F.topic===t.k?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label>
+  <label>Questions <select id="fs"><option value="all">All questions</option><option value="sqa" ${F.src==='sqa'?'selected':''}>SQA past papers only</option><option value="own" ${F.src==='own'?'selected':''}>Original questions only</option></select></label></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="go">Start marking</button><span class="mute">${pool().length} questions available</span></div></div>`;
+  $('#ft').onchange=e=>{F.topic=e.target.value;mark()};$('#fs').onchange=e=>{F.src=e.target.value;mark()};
+  $('#go').onclick=()=>{const q=pick();if(!q)return alert('No questions match those choices.');A=build(q);mark()};
+  return;
+ }
+ const q=A.q,n=q.pts.length;
+ let h=`<div class="card"><span class="marks">${n} mark${n>1?'s':''}</span><div class="src">${esc(TOP[q.t].u)} · ${esc(TOP[q.t].n)} · ${q.orig?'':esc(q.src)+' '}${tagOf(q)}</div>
+ ${q.ctx?`<div class="ctx">${esc(q.ctx)}</div>`:''}<div class="qtext">${esc(q.q)}</div></div>
+ <div class="step"><h3><span class="badge">The pupil’s answer</span></h3>
+ <div class="reveal" style="background:#fff">${A.segs.map(s=>`<span class="seg ${A.done?(s.pt<0?'bad':(A.earned.includes(s.pt)?'good':'')):''}">${esc(s.t)}${A.done&&s.pt<0?' <b>— a mistaken statement: no mark</b>':''}</span>`).join('')}</div></div>
+ <div class="step"><h3><span class="badge b2">Your marking</span> Which marks does the answer earn?</h3>
+ <p class="mute" style="margin:0 0 6px">One mark per point, if the answer clearly makes it. Do not give marks for incorrect statements.${q.gate?' <b>In this question the first point must be right to score the rest.</b>':''}</p>`;
+ q.pts.forEach((p,i)=>{
+  const t=A.ticks[i]||false,should=A.earned.includes(i),inAns=A.inc.includes(i);
+  let cls='mkrow',note='';
+  if(A.done){cls+=(t===should)?' ok':' no';
+   note=t===should?'':` <b>${should?'The answer does make this point, so it earns the mark.':(A.gateFail&&inAns?'The first point is missing, so no further marks can be given.':'The answer does not make this point.')}</b>`}
+  h+=`<label class="${cls}"><input type="checkbox" data-i="${i}" ${t?'checked':''} ${A.done?'disabled':''}><span>${esc(p)}${note}</span></label>`});
+ if(!A.done)h+=`<p><button class="btn" id="mksub">Submit my marking</button></p>`;
+ else{
+  const got=Object.keys(A.ticks).filter(i=>A.ticks[i]).length,exp=A.earned.length;
+  const right=q.pts.filter((_,i)=>!!A.ticks[i]===A.earned.includes(i)).length;
+  h+=`<div class="fb ${got===exp&&right===n?'ok':'no'}">You gave <b>${got}</b> mark${got===1?'':'s'}; the answer earns <b>${exp}</b>. You judged ${right} of ${n} points correctly.${got>exp?' You were too generous: look for the points the answer does not actually make.':got<exp?' You were too harsh: the answer does make points you did not credit.':right<n?' The total matches but the marks were awarded to the wrong points.':' Well marked.'}</div>
+  ${A.gateFail?`<div class="tip">The pupil’s first point is missing, so even though later points appear, the answer scores 0 for this question.</div>`:''}
+  ${A.segs.some(s=>s.pt<0)?`<div class="tip"><b>The mistaken statement</b> (shaded red) sounds plausible but is a common error. It earns no mark and, in an exam, would be worth looking out for.</div>`:''}
+  ${q.avoid?`<div class="avoid"><b>Careful:</b> ${esc(q.avoid)}</div>`:''}
+  <div class="row"><button class="btn" id="nx">Mark another answer</button><button class="btn ghost" id="bk">Change topic</button></div>`}
+ h+='</div>';
+ app.html=h;
+ document.querySelectorAll('[data-i]').forEach(c=>c.onchange=()=>{A.ticks[+c.dataset.i]=c.checked});
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('#mksub',()=>{A.done=true;const s=ST[CKEY];const got=Object.keys(A.ticks).filter(i=>A.ticks[i]).length,exp=A.earned.length;
+  s.n++;if(got===exp&&q.pts.every((_,i)=>!!A.ticks[i]===A.earned.includes(i)))s.exact++;s.judged+=n;s.right+=q.pts.filter((_,i)=>!!A.ticks[i]===A.earned.includes(i)).length;
+  if(got>exp)s.over++;else if(got<exp)s.under++;s.seen[q.id]=Date.now();persist();mark()});
+ on('#nx',()=>{const q2=pick();A=build(q2);mark();window.scrollTo(0,0)});
+ on('#bk',()=>{A=null;mark()});
+}
+
+function statsHTML(){
+ const s=ST[CKEY];if(!s||!s.n)return '';const acc=s.judged?Math.round(100*s.right/s.judged):0;
+ return `<div class="card"><h2>My marking — ${esc(C.short)}</h2>
+ <p>Answers marked: <b>${s.n}</b>. Marked exactly right: <b>${s.exact}</b>. Individual points judged correctly: <b>${acc}%</b>.</p>
+ <p>${s.over>s.under?'You tend to be <b>too generous</b>: you award marks for points the answer does not clearly make. Check every point against the wording of the answer.':s.under>s.over?'You tend to be <b>too harsh</b>: look again for points that are made in different words.':'Your marking is balanced: no tendency to be too generous or too harsh.'}</p>
+ <button class="btn ghost" id="mkreset">Clear my marking progress</button></div>`;
+}
+function wireStats(){const r=$('#mkreset');if(r)r.onclick=()=>{if(confirm('Clear the saved marking progress for all courses in this browser?')){ST={};persist();INIT=null;A=null;init(C,CKEY);mark()}}}
+return {show(c,k){init(c,k);mark()}};
+})();
+
+
+const TIPS={
+ explain:'<b>How to answer an “explain” question:</b> 1) identify the principle you need; 2) link it to the situation in the question, cause → effect, in steps; 3) one point per mark; 4) use the key physics terms.',
+ define:'<b>How to answer a “what is meant by” question:</b> use the exact physics terms of the definition. Every key term counts, and the marking instructions reject near‑misses (see the “Careful” note). Here the “principle” is the idea the definition is built on.',
+ describe:'<b>How to answer a “describe” question:</b> say what you would do or what you would see, in order, with the key details (for example that a change is gradual). A describe question does not ask you to explain why.',
+ open:'<b>How to answer an open-ended question (3 marks):</b> there is no fixed list of points. You are marked on how well you show understanding, from 0 to 3. Identify the physics that is relevant, then link the ideas in a logical order so that they answer the question asked.',
+ justify:'<b>How to answer a “state … justify” question:</b> 1) state your decision first (it can be worth a mark, and if it is wrong the justification often earns nothing); 2) justify it using the principle, linking cause → effect.'
+};
+
+/* ───────────────────────── SETUP ───────────────────────── */
+let C,TOPICS,TOP,QS,CKEY='h';
+function setCourse(k){
+ if(!COURSES[k])k='s3';
+ C=COURSES[k];CKEY=k;TOPICS=C.topics;TOP={};TOPICS.forEach(t=>TOP[t.k]=t);
+ QS=C.raw.map((r,i)=>({id:C.idp+i,t:r[0],src:r[1],ctx:r[2],q:r[3],pr:r[4],links:r[5],pts:r[6],avoid:r[7]||null,gate:!!r[8],alt:r[9]||null,
+  orig:/^Original/.test(r[1]),open:r[10]==='open',kind:r[10]==='open'?'open':(/justify/i.test(r[3])?'justify':(/^(State what is meant|Explain what is meant|State the principle|State the conditions)/i.test(r[3])?'define':(/^Describe/i.test(r[3])?'describe':'explain')))}));
+ QS.forEach(q=>q.marks=q.open?3:q.pts.length);
+ QS.forEach((q,i)=>{const n=q.pts.length;if(n<2)return;const ch=(C.chain||{})[i],idx=q.pts.map((_,x)=>x);
+  if(ch==='any')q.build={order:idx,any:true};
+  else if(Array.isArray(ch))q.build={order:ch,any:false};
+  else if(q.kind==='justify')q.build={order:idx.slice(1).concat([0]),any:false};
+  else q.build={order:idx,any:false}});
+ try{localStorage.setItem('s3phys.trainer.course',k)}catch(e){}
+ const h=document.getElementById('h1');if(h)h.textContent='Explain Question Trainer — '+C.short;
+ const sub=document.getElementById('sub');if(sub)sub.textContent=C.name+' · explain'+(QS.some(q=>q.open)?', justify and open-ended':' and justify')+' questions · build your answer from the key principle';
+ document.querySelectorAll('#courses button').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
+ document.title=C.name+' – Explain Question Trainer';
+ setMenu('explain',k);
+}
+const KEY='s3phys.explain.v1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const st=(l,id)=>(store['L'+l]||{})[id];
+const rec=(l,id,v)=>{store['L'+l]=store['L'+l]||{};const o=store['L'+l][id];if(o===undefined||v>o)store['L'+l][id]=v;save()};
+
+const tagOf=q=>q.orig?'<span class="tag own">Original question</span>':'<span class="tag sqa">SQA past paper</span>';
+const S={source:'all',tab:'practise',level:1,topic:'all',cur:null,queue:[],stage:0,sel:{},self:{},ticks:[],showEx:false};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nrm=t=>t.map?t:[t];
+
+function principleOptions(q){
+ const t=TOP[q.t];const correct=t.pr[q.pr];const alt=(C.alt||{})[q.t+'|'+q.src]||q.alt||[];
+ // same-topic principles first (the plausible wrong answers), then other topics from the same unit
+ let pool=shuffle(t.pr.filter((_,i)=>i!==q.pr&&!alt.includes(i)));
+ if(pool.length<3){let other=[];TOPICS.filter(x=>x.u===t.u&&x.k!==t.k).forEach(x=>other=other.concat(x.pr));pool=pool.concat(shuffle(other))}
+ const opts=[{text:correct,ok:true}].concat(pool.slice(0,3).map(text=>({text,ok:false})));
+ return shuffle(opts);
+}
+function linkOptions(q){return shuffle(q.links.map((text,i)=>({text,ok:i===0})))}
+
+/* ───────────────────────── NAV ───────────────────────── */
+function nav(){
+ const tabs=[['practise','Practise'],['examples','Worked examples'],['principles','Key principles'],['mark','Mark an answer'],['progress','My progress']];
+ $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${l}</button>`).join('');
+ $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.cur=null;render()});
+}
+function courseBar(){
+ $('#courses').innerHTML=Object.keys(COURSES).map(k=>`<button data-c="${k}">${esc(COURSES[k].short)}</button>`).join('');
+ $('#courses').querySelectorAll('button').forEach(b=>b.onclick=()=>{setCourse(b.dataset.c);S.topic='all';S.cur=null;S.tab='practise';render()});
+}
+function render(){nav();({practise,examples,principles,mark:()=>MKE.show(C,CKEY),progress})[S.tab]();window.scrollTo(0,0)}
+
+/* ───────────────────────── PRACTISE ───────────────────────── */
+const LV=[
+ ['Level 1 — Guided','Two steps. Pick the key principle, then build the explanation by tapping the links in a logical order.'],
+ ['Level 2 — Write it yourself','Pick the key principle from a list, then write your own explanation. The number of marks tells you how many points to make; then mark yourself against the scheme.'],
+ ['Level 3 — Exam style','No options at all: state the key principle yourself, then write your own explanation, and mark both against the model answer.']];
+function topicOptions(){
+ let h='<option value="all">All topics</option>',u='';
+ TOPICS.forEach(t=>{if(t.u!==u){if(u)h+='</optgroup>';h+=`<optgroup label="${esc(t.u)}">`;u=t.u}
+  h+=`<option value="${t.k}" ${S.topic===t.k?'selected':''}>${esc(t.n)} (${QS.filter(q=>q.t===t.k&&srcOK(q)).length})</option>`});
+ return h+'</optgroup>';
+}
+function practise(){
+ if(S.cur){return question()}
+ $('#app').innerHTML=`<div class="card"><h2>Choose a topic and a level</h2>
+ <div class="row"><label>Topic <select id="topic">${topicOptions()}</select></label>
+ <label>Questions <select id="source"><option value="all" ${S.source==='all'?'selected':''}>All questions</option><option value="sqa" ${S.source==='sqa'?'selected':''}>SQA past papers only</option><option value="own" ${S.source==='own'?'selected':''}>Original questions only</option></select></label></div>
+ <div class="levels">${LV.map((l,i)=>`<button class="lv ${S.level===i+1?'on':''}" data-l="${i+1}"><b>${l[0]}</b><span class="mute">${l[1]}</span></button>`).join('')}</div>
+ <div class="row"><button class="btn" id="go">Start</button><span class="mute" id="cnt"></span></div></div>
+ <div class="card"><h3 style="margin-top:0">Why two steps?</h3><p class="mute" style="margin:0">Most marks on explain questions are lost by writing facts that are true but don’t answer the question. Naming the <span class="badge">key principle</span> first, then <span class="badge b2">linking it</span> to the situation, gives you a structure that works for any explain question.</p></div>`;
+ $('#topic').onchange=e=>{S.topic=e.target.value;cnt()};
+ $('#source').onchange=e=>{S.source=e.target.value;S.cur=null;render()};
+ document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{S.level=+b.dataset.l;document.querySelectorAll('.lv').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#go').onclick=startSet;cnt();
+}
+function pickList(){return QS.filter(q=>(S.topic==='all'||q.t===S.topic)&&srcOK(q))}
+function srcOK(q){return S.source==='all'||(S.source==='sqa'&&!q.orig)||(S.source==='own'&&q.orig)}
+function cnt(){const n=pickList().length;$('#cnt').textContent=n+' question'+(n===1?'':'s')+' available'}
+function startSet(){
+ const l=pickList();
+ if(!l.length){alert('No questions match that topic and question type. Try “All questions”.');return}
+ // unseen / lowest score first, then shuffled within groups
+ const score=q=>{const v=st(S.level,q.id);return v===undefined?-1:v};
+ S.queue=shuffle(l).sort((a,b)=>score(a)-score(b));
+ next();
+}
+function next(){
+ S.cur=S.queue.shift();
+ if(!S.cur){S.queue=[];startSet();return}
+ S.stage=0;S.sel={};S.self={};S.ticks=[];S.showEx=false;S.openScore=undefined;S.pOpts=null;S.lOpts=null;S.lk=[];S.t1='';S.t3='';
+ S.bld=null;
+ if(S.level===2)S.pOpts=principleOptions(S.cur);
+ if(S.level===1){S.pOpts=principleOptions(S.cur);S.lOpts=linkOptions(S.cur);
+  if(S.cur.build){const n=S.cur.pts.length;let it;let g=0;do{it=shuffle(S.cur.pts.map((_,x)=>x))}while(!S.cur.build.any&&g++<20&&it.every((v,x)=>v===S.cur.build.order[x]));
+   S.bld={items:it,placed:[],mistakes:0,msg:'',done:false}}}
+ render();
+}
+function head(q){
+ const t=TOP[q.t],m=q.marks;
+ return `<div class="card"><span class="marks">${m} mark${m>1?'s':''}</span>
+ <div class="src">${esc(t.u)} · ${esc(t.n)} · Level ${S.level}</div>
+ ${q.ctx?`<div class="ctx">${esc(q.ctx)}</div>`:''}<div class="qtext">${esc(q.q)}</div>
+ <div class="tip">${TIPS[q.kind]}</div>
+ <button class="btn ghost" id="exbtn">${S.showEx?'Hide':'Show'} an example of this question type</button><div id="ex"></div></div>`;
+}
+function exampleHTML(q){
+ // worked example: a *different* question of the same topic if there is one, else this question's principle only
+ const others=QS.filter(x=>x.t===q.t&&x.id!==q.id);const e=others.length?others[0]:null;
+ if(!e)return `<div class="reveal prin"><b>Key principle for this topic:</b><ul class="pr">${TOP[q.t].pr.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`;
+ return workedHTML(e,'Worked example — a different question on the same topic');
+}
+function workedHTML(e,title){
+ return `<div class="reveal prin"><b>${title}</b><div class="src" style="margin-top:4px">${e.orig?'':esc(e.src)+' '}${tagOf(e)}</div>
+ ${e.ctx?`<div class="ctx" style="background:#fff">${esc(e.ctx)}</div>`:''}<div class="qtext">${esc(e.q)}</div>
+ <p><span class="badge">1 Principle</span> ${esc(TOP[e.t].pr[e.pr])}</p>
+ <p><span class="badge b2">2 Link</span> ${esc(e.links[0])}</p>
+ <b>${e.open?'Ideas that could earn marks (marked 0–3 on understanding)':'Marking points'}</b><ul class="pr">${e.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${e.avoid?`<div class="avoid"><b>Careful:</b> ${esc(e.avoid)}</div>`:''}</div>`;
+}
+function question(){
+ const q=S.cur;let h=head(q);
+ if(S.level===1)h+=level1(q);else if(S.level===2)h+=level2(q);else h+=level3(q);
+ $('#app').innerHTML=h;
+ $('#exbtn').onclick=()=>{S.showEx=!S.showEx;$('#ex').innerHTML=S.showEx?exampleHTML(q):'';$('#exbtn').textContent=(S.showEx?'Hide':'Show')+' an example of this question type'};
+ if(S.showEx)$('#ex').innerHTML=exampleHTML(q);
+ bind(q);
+}
+function optsHTML(opts,key){
+ const chosen=S.sel[key];
+ return opts.map((o,i)=>{let c='opt';if(chosen!==undefined){if(o.ok)c+=' right';else if(chosen===i)c+=' wrong'}
+  return `<button class="${c}" data-k="${key}" data-i="${i}" ${chosen!==undefined?'disabled':''}>${esc(o.text)}</button>`}).join('');
+}
+function level1(q){
+ let h=`<div class="step"><h3><span class="badge">Step 1</span> Which key principle do you need?</h3>${optsHTML(S.pOpts,'p')}`;
+ if(S.sel.p!==undefined){const ok=S.pOpts[S.sel.p].ok;
+  h+=`<div class="fb ${ok?'ok':'no'}">${ok?'Yes — that is the principle this question is built on.':'Not quite. The other options are real physics, but this question depends on: <b>'+esc(TOP[q.t].pr[q.pr])+'</b>'}</div>`}
+ h+='</div>';
+ if(S.sel.p!==undefined){
+  if(S.bld)h+=builderHTML(q);
+  else{
+  h+=`<div class="step"><h3><span class="badge b2">Step 2</span> Which answer links the principle to this situation?</h3>${optsHTML(S.lOpts,'l')}`;
+  if(S.sel.l!==undefined){const ok=S.lOpts[S.sel.l].ok;
+   h+=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct — it uses the principle and links cause to effect.':'Not quite. The correct answer is highlighted: it applies the principle step by step to this situation.'}</div>`}
+  h+='</div>';
+  }
+ }
+ if(S.bld?S.bld.done:S.sel.l!==undefined){
+  const sc=(S.pOpts[S.sel.p].ok?1:0)+(S.bld?(S.bld.mistakes===0?1:0):(S.lOpts[S.sel.l].ok?1:0));
+  h+=markScheme(q)+`<div class="card"><span class="score">${sc}/2 steps right</span> <div class="row" style="margin-top:8px"><button class="btn" id="nx">Next question</button><button class="btn ghost" id="bk">Back to topics</button></div></div>`;
+  rec(1,q.id,sc);
+ }
+ return h;
+}
+function builderHTML(q){
+ const b=S.bld,n=q.pts.length;
+ let h=`<div class="step"><h3><span class="badge b2">Step 2</span> Build the explanation</h3><p class="mute" style="margin:0 0 6px">Every link counts. Tap the statements in the order you would write them${q.build.any?' (these links are independent, so any order works)':q.kind==='justify'?': the reasons build up to the conclusion, which comes last here (in the exam you can state it first)':', so each one follows from the one before'}.</p><ol class="chain">`;
+ for(let i=0;i<n;i++)h+=i<b.placed.length?`<li>${i+1}. ${esc(q.pts[b.placed[i]])}</li>`:(i===b.placed.length&&!b.done?`<li class="ph">${i+1}. …</li>`:'');
+ h+='</ol>';
+ if(b.msg&&!b.done)h+=`<div class="fb no">${esc(b.msg)}</div>`;
+ if(!b.done)h+=b.items.filter(x=>!b.placed.includes(x)).map(x=>`<button class="opt" data-b="${x}">${esc(q.pts[x])}</button>`).join('');
+ else h+=`<div class="fb ${b.mistakes?'no':'ok'}">${b.mistakes?'Built — with '+b.mistakes+' misplaced tap'+(b.mistakes>1?'s':'')+'. Look at the order again and see how each link leads to the next.':'Perfect build: every link in the right order.'}</div>`;
+ return h+'</div>';
+}
+function builderTap(i){
+ const q=S.cur,b=S.bld;if(!b||b.done)return;
+ const need=q.build.order[b.placed.length];
+ if(q.build.any||i===need){b.placed.push(i);b.msg='';if(b.placed.length===q.pts.length)b.done=true}
+ else{b.mistakes++;b.msg=b.placed.length?'Not next. What does the last statement lead to?':'That is not the first link. What has to be true before anything else can follow?'}
+ question();
+}
+/* Levels 2 and 3: write the explanation yourself. L2 picks the principle from a list, L3 states it unaided. */
+const pMark=q=>S.level===2?((S.pOpts&&S.sel.p!==undefined&&S.pOpts[S.sel.p].ok)?1:0):(S.self.s1==='y'?1:0);
+const gotMarks=q=>q.open?(S.openScore===undefined?0:S.openScore):S.ticks.filter(Boolean).length;
+const scoreText=q=>`Principle ${pMark(q)}/1 · Explanation ${gotMarks(q)}/${q.marks} · <b>Total ${pMark(q)+gotMarks(q)}/${1+q.marks}</b>`;
+const recW=q=>rec(S.level,q.id,pMark(q)+gotMarks(q));
+function level2(q){
+ let h=`<div class="step"><h3><span class="badge">Step 1</span> Which key principle do you need?</h3>${optsHTML(S.pOpts,'p')}`;
+ if(S.sel.p!==undefined){const ok=S.pOpts[S.sel.p].ok;
+  h+=`<div class="fb ${ok?'ok':'no'}">${ok?'Yes — that is the principle this question is built on.':'Not quite. The other options are real physics, but this question depends on: <b>'+esc(TOP[q.t].pr[q.pr])+'</b>'}</div>`}
+ h+='</div>';
+ if(S.sel.p!==undefined)h+=writeStep(q);
+ return h;
+}
+function level3(q){
+ const a=S.stage;
+ let h=`<div class="step"><h3><span class="badge">Step 1</span> State the key principle you will use</h3>
+  <textarea id="t1" placeholder="Write the principle in your own words, with no options to choose from…" ${a>0?'disabled':''}>${esc(S.t1||'')}</textarea>`;
+ if(a===0)h+=`<p><button class="btn" id="r1">Show the model principle</button></p>`;
+ else{h+=`<div class="reveal prin"><b>Model principle:</b> ${esc(TOP[q.t].pr[q.pr])}</div>${selfBtns('s1','Did you identify it?')}`}
+ h+='</div>';
+ if(a>=1&&S.self.s1!==undefined)h+=writeStep(q);
+ return h;
+}
+function writeStep(q){
+ const tot=q.marks,rev=S.stage>=2;
+ const need=q.open?'This is an open-ended question: 3 marks, awarded for your level of understanding. Develop several linked ideas rather than listing facts.'
+  :`This question is worth <b>${tot} mark${tot>1?'s':''}</b>: you need <b>${tot} separate point${tot>1?'s':''}</b>, each linking the principle to what happens in this situation.`;
+ let h=`<div class="step"><h3><span class="badge b2">Step 2</span> Write your explanation</h3><p class="mute" style="margin:0 0 6px">${need}</p>
+  <textarea id="t3" style="min-height:150px" placeholder="Write the answer as you would in the exam…" ${rev?'disabled':''}>${esc(S.t3||'')}</textarea>`;
+ if(!rev)h+=`<p><button class="btn" id="r3">Show the mark scheme</button></p>`;
+ h+='</div>';
+ if(rev){
+  if(q.open){
+   h+=`<div class="card">${q.orig?'':'<div class="tip" style="background:#fff8d6"><b>Real SQA question.</b> SQA publishes no marking instructions for open-ended questions, so these ideas were written for this trainer.</div>'}<h3 style="margin-top:0">Open-ended question — mark yourself 0 to 3</h3><p class="mute" style="margin:0 0 4px">Responses may include ideas such as:</p><ul class="pr">${q.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+    ${OPEN_D.map(d=>`<label class="rad"><input type="radio" name="os" value="${d[0]}" ${S.openScore!==undefined&&S.openScore===+d[0]?'checked':''}><span><b>${d[0]}</b> — ${esc(d[1])}</span></label>`).join('')}
+    <div class="score" id="sc3">${scoreText(q)}</div></div>`;
+  }else{
+   h+=`<div class="card"><h3 style="margin-top:0">Mark yourself, one mark per point</h3>
+   ${q.pts.map((p,i)=>`<label class="pt"><input type="checkbox" data-i="${i}" ${S.ticks[i]?'checked':''}><span>${esc(p)}</span></label>`).join('')}
+   ${q.avoid?`<div class="avoid"><b>Careful:</b> ${esc(q.avoid)}</div>`:''}
+   ${q.gate?`<div class="tip">In this question the first point must be right to score the rest — a wrong decision earns no marks for the justification.</div>`:''}
+   <div class="score" id="sc3">${scoreText(q)}</div></div>`;
+  }
+  h+=`<div class="reveal prin"><b>The key principle behind this question:</b> ${esc(TOP[q.t].pr[q.pr])}</div>
+   <div class="reveal"><b>A model answer, linked:</b> ${esc(q.links[0])}</div>
+   <div class="card"><div class="row"><button class="btn" id="nx">Next question</button><button class="btn ghost" id="bk">Back to topics</button></div></div>`;
+ }
+ return h;
+}
+function selfBtns(k,label){
+ const v=S.self[k];
+ return `<div class="row"><span class="mute">${label}</span>
+  <button class="btn ${v==='y'?'':'ghost'}" data-s="${k}" data-v="y" ${v?'disabled':''}>Yes</button>
+  <button class="btn ${v==='n'?'':'ghost'}" data-s="${k}" data-v="n" ${v?'disabled':''}>Not really</button></div>`;
+}
+const OPEN_D=[['3','Good understanding: the physics is correct and relevant, and the ideas are linked logically so the question is fully answered.'],['2','Reasonable understanding: relevant physics is used, but there are gaps, minor errors or the link between ideas is not complete.'],['1','Limited understanding: some relevant physics is stated, but it is not applied to the question or has a significant error.'],['0','No relevant physics, or the answer does not address the question.']];
+const openDesc=()=>'<div class="tip"><b>How the 3 marks are decided:</b><br>'+OPEN_D.map(d=>'<b>'+d[0]+'</b> — '+d[1]).join('<br>')+'</div>';
+function markScheme(q){
+ return `<div class="card">${q.open&&!q.orig?'<div class="tip" style="background:#fff8d6"><b>Real SQA question.</b> SQA does not publish marking instructions for open-ended questions, so these ideas were written for this trainer.</div>':''}<h3 style="margin-top:0">${q.open?'Open-ended question — marked 0 to 3 on understanding':'Mark scheme ('+q.marks+' mark'+(q.marks>1?'s':'')+')'}</h3>${q.open?'<p class="mute" style="margin:0 0 4px">Responses may include ideas such as:</p>':''}<ul class="pr">${q.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${q.open?openDesc():''}
+ ${q.avoid?`<div class="avoid"><b>Careful:</b> ${esc(q.avoid)}</div>`:''}</div>`;
+}
+function bind(q){
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.sel[b.dataset.k]=+b.dataset.i;question()});
+ document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>builderTap(+b.dataset.b));
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('#nx',next);on('#bk',()=>{S.cur=null;render()});
+ on('#r1',()=>{S.t1=$('#t1').value;S.stage=1;question()});
+ on('#r3',()=>{S.t3=$('#t3').value;S.stage=2;S.ticks=q.pts.map(()=>false);recW(q);question()});
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.self[b.dataset.s]=b.dataset.v;question()});
+ document.querySelectorAll('.pt input').forEach(c=>c.onchange=()=>{
+  S.ticks[+c.dataset.i]=c.checked;
+  $('#sc3').innerHTML=scoreText(q);recW(q)});
+ document.querySelectorAll('.rad input').forEach(c=>c.onchange=()=>{S.openScore=+c.value;$('#sc3').innerHTML=scoreText(q);recW(q)});
+}
+
+/* ───────────────────────── EXAMPLES / PRINCIPLES / PROGRESS ───────────────────────── */
+function byUnit(fn){
+ let h='',u='';TOPICS.forEach(t=>{if(t.u!==u){h+=`<div class="unit">${esc(t.u)}</div>`;u=t.u}h+=fn(t)});return h;
+}
+function examples(){
+ $('#app').innerHTML=`<div class="card"><h2>Worked examples</h2><p class="mute" style="margin:0">Each example shows the question, the key principle, the linked answer and the marking points. Read one, then try the same topic at Level 1.</p></div>`+
+ byUnit(t=>{const qs=QS.filter(q=>q.t===t.k);return `<details class="card"><summary>${esc(t.n)} <span class="pill">${qs.length}</span></summary>${qs.map(q=>workedHTML(q,q.open?'Open-ended':q.kind==='justify'?'State … justify':q.kind==='define'?'State what is meant':q.kind==='describe'?'Describe':'Explain')).join('')}</details>`});
+}
+function principles(){
+ $('#app').innerHTML=`<div class="card"><h2>Key principles by topic</h2><p class="mute" style="margin:0">The ideas you need to name and then chain together (cause → effect) to answer explain questions on each topic.</p></div>`+
+ byUnit(t=>`<details class="card"><summary>${esc(t.n)}</summary><ul class="pr">${t.pr.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><button class="btn ghost" data-go="${t.k}">Practise this topic</button></details>`);
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.topic=b.dataset.go;S.tab='practise';S.cur=null;render()});
+}
+function progress(){
+ const lvl=l=>QS.filter(q=>st(l,q.id)!==undefined).length;
+ $('#app').innerHTML=`<div class="card"><h2>My progress</h2>
+ <p>Questions attempted — Level 1: <b>${lvl(1)}</b>, Level 2: <b>${lvl(2)}</b>, Level 3: <b>${lvl(3)}</b> (of ${QS.length}).</p>
+ <p class="mute">A topic shows ✓ at a level when every question has been answered with full marks at least once.</p>
+ <button class="btn ghost" id="reset">Clear my progress</button></div>`+PIO.html()+
+ byUnit(t=>{const qs=QS.filter(q=>q.t===t.k);
+  const cell=l=>{const full=qs.filter(q=>st(l,q.id)===(l===1?2:1+q.marks)).length;return `<span class="pill ${full===qs.length?'done':''}">L${l} ${full===qs.length?'✓':full+'/'+qs.length}</span>`};
+  return `<div class="card tcard"><span>${esc(t.n)}</span><span>${cell(1)}${cell(2)}${cell(3)}</span></div>`});
+ PIO.wire();
+ $('#reset').onclick=()=>{if(confirm('Clear all saved progress in this browser?')){store={};save();render()}};
+}
+setCourse((new URLSearchParams(location.search).get('course'))||(location.hash||'').slice(1)||(function(){try{return localStorage.getItem('s3phys.trainer.course')}catch(e){return null}})()||'s3');
+{const t=new URLSearchParams(location.search).get('tab');if(t==='mark')S.tab='mark'}
+render();
+</script>
+</body>
+</html>
