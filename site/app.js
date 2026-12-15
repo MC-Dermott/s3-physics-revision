@@ -574,9 +574,19 @@
     ["quantities", "Quantities and units", "Match quantities with their symbols and units."],
   ];
 
-  function gym() {
+  const PROP_ACTIVITIES = [
+    ["axes", "Choose the axes", "Pick what goes on each axis to get a straight line through the origin."],
+    ["relation", "Name the relationship", "Read a graph and decide whether it shows y ÷ x or y × x = constant."],
+    ["gradient", "What is the gradient?", "Work out what the gradient of the line is equal to, and its value."],
+  ];
+  function gym(arg) {
+    if (arg && window.PROP && PROP_ACTIVITIES.some(x => x[0] === arg)) {
+      return PROP.run(arg, {app, add, button, shuffle, store, save, back: () => { location.hash = "#/gym"; }});
+    }
     app.innerHTML = `<h1>Skills Gym</h1><p class="soft">Short, quick practice. Little and often works best.</p><h2>Matching games</h2>` +
       `<div class="grid">${GAMES.map(([id, name, what]) => `<a class="card" href="tap.html?pack=${id}"><h3>${name}</h3><p class="soft">${what}</p></a>`).join("")}</div>` +
+      `<h2>Proportional thinking</h2><p class="soft">Straight lines through the origin: what to plot, what the graph tells you, and what the gradient means.</p>` +
+      `<div class="grid">${PROP_ACTIVITIES.map(([id, name, what]) => `<a class="card" href="#/gym/${id}"><h3>${name}</h3><p class="soft">${what}</p>${store.best["prop-" + id] ? `<div class="soft small">Best: ${store.best["prop-" + id]} out of 8</div>` : ""}</a>`).join("")}</div>` +
       `<h2>Skills</h2>`;
     for (const t of B.topics.filter(t => t.unit === "Skills")) {
       const card = add(app, "div", {class: "card q"});
@@ -811,7 +821,7 @@
     if (window.speechSynthesis) speechSynthesis.cancel();
     const [page = "", arg, sub] = location.hash.replace(/^#\/?/, "").split("/");
     const pages = {"": home, learn: () => arg ? lessonPage(arg, sub) : learn(), practice, topic: () => topic(arg), gaps: () => gaps(arg),
-      test: testSetup, results, sims: () => simsPage(arg), gym};
+      test: testSetup, results, sims: () => simsPage(arg), gym: () => gym(arg)};
     const inLesson = page === "learn" && !!arg;
     document.body.classList.toggle("wide", inLesson || (page === "sims" && !!arg));
     if (!inLesson) document.body.classList.remove("teaching");

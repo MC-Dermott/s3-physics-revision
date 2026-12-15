@@ -357,3 +357,16 @@ iframe.widget{width:100%;border:1px solid var(--line);border-radius:10px;backgro
 .eq-btn:hover{border-color:var(--accent)}
 .eq-btn i{font:italic 700 15px "Times New Roman",serif}
 @media(max-width:520px){.paper .eqs{grid-template-columns:1fr 1fr;column-gap:14px;font-size:16px}.sheet-dlg .paper{padding:18px 16px}}
+
+/* proportional thinking */
+.pg-rule{background:var(--tint);border-color:var(--accent);margin:8px 0 14px}
+.pgraph{width:100%;max-width:560px;display:block;margin:10px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:12.5px;fill:var(--ink)}
+.pgraph .g{stroke:var(--line);stroke-width:1}.pgraph .ax{stroke:var(--ink);stroke-width:2}
+.pgraph .t{font-size:13.5px;font-weight:600}.pgraph .ln{stroke:var(--accent);stroke-width:2.5}
+.pgraph .pt{fill:var(--card);stroke:var(--accent);stroke-width:2.5}
+.pgraph .mk{fill:none;stroke:var(--warn);stroke-width:3}.pgraph .dash{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:5 4}
+.pgraph .mt{font-weight:700;fill:var(--warn);font-size:13px}
+.pgtable{overflow-x:auto;margin:8px 0}.pgtable table{border-collapse:collapse}
+.pgtable th,.pgtable td{border:1px solid var(--line);padding:5px 12px;text-align:center}.pgtable th{background:var(--tint);white-space:nowrap}
+.pgopts{margin:8px 0}.pgopts .btn{min-width:48px}
+.pginput{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:8px;width:150px;background:var(--card);color:var(--ink)}

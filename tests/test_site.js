@@ -106,5 +106,17 @@ const tap = require("fs").readFileSync(path.join(site, "tap.html"), "utf8");
 try { new Function(tap.slice(tap.lastIndexOf("<script>") + 8, tap.lastIndexOf("</script>"))); } catch (e) { check(false, "tap.html script: " + e.message); }
 for (const id of ["prefixes", "circuits", "quantities"]) check(tap.includes(`id: '${id}'`) && require("fs").readFileSync(path.join(site, "app.js"), "utf8").includes(`["${id}",`), "game missing: " + id);
 console.log(`${BANK.lessons.length} lessons, ${parts} sections, ${SIMS.list.length} simulations, ${questions} questions, ${wrongs} common errors, ${GAPS.length} gap areas`);
+// proportional thinking (Skills Gym): which axis choices give a straight line through the origin
+{
+  const P = require(path.join(site, "prop.js"));
+  for (const e of P.ENTRIES) for (const k of e.ks) {
+    const d = P.make(e, k);
+    const good = e.type === "direct" ? [["y", "x"], ["x", "y"], ["1/y", "1/x"], ["1/x", "1/y"]] : [["y", "1/x"], ["1/x", "y"], ["x", "1/y"], ["1/y", "x"]];
+    for (const yo of P.OPTS) for (const xo of P.OPTS) if (yo !== xo)
+      check(!!P.judgeAxes(d, yo, xo).ok === good.some(([a, b]) => a === yo && b === xo), `axes ${e.y.s} ${e.x.s}: ${yo} vs ${xo}`);
+    check(e.k.bad.length === 3 && !e.k.bad.includes(e.k.opt), "gradient options " + e.y.s);
+    check(!d.ys.some(y => /e[+-]/.test(P.fmt(y))) && !/NaN|Infinity/.test(P.graph({xl: "x", yl: "y", pts: d.xs.map((x, i) => [x, d.ys[i]]), line: true})), "graph " + e.y.s);
+  }
+}
 if (fails.length) { console.log(`${fails.length} FAILURES\n` + fails.slice(0, 30).join("\n")); process.exit(1); }
 console.log("All checks passed");
