@@ -11,7 +11,7 @@
   bar.innerHTML = B("hand", "Use the page (scroll and tap) instead of writing", "✋") + "<i></i>" +
     B("pen:ink", "Pen", '<b class="dot" style="background:var(--ink)"></b>') + B("pen:red", "Red pen", '<b class="dot" style="background:#d62828"></b>') +
     B("pen:blue", "Blue pen", '<b class="dot" style="background:#1d4ed8"></b>') + B("pen:green", "Green pen", '<b class="dot" style="background:#15803d"></b>') +
-    B("hl", "Highlighter", '<b class="hl"></b>') + B("rub", "Rubber", "⌫") + "<i></i>" + B("undo", "Undo", "↶") + B("clear", "Clear all writing on this page", "🗑") + B("close", "Close the pen", "✕ <span>Close</span>");
+    B("hl", "Highlighter", '<b class="hl"></b>') + B("rub", "Rubber", "⌫") + "<i></i>" + B("undo", "Undo", "↶") + B("clear", "Clear all writing on this page", "🗑") + B("pdf", "Save this page with your writing as a PDF", "⤓ <span>PDF</span>") + B("close", "Close the pen", "✕ <span>Close</span>");
   const css = document.createElement("style");
   css.textContent = `#pen-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:900;touch-action:none;cursor:crosshair;display:none}
 #pen-canvas.on{display:block}#pen-canvas.hand{pointer-events:none}
@@ -20,11 +20,12 @@
 #pen-bar button{all:unset;cursor:pointer;min-width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;gap:4px;font:600 14px system-ui,sans-serif;color:#fff;padding:0 4px}
 #pen-bar button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #pen-bar button.sel{background:rgba(255,255,255,.25)}
+#pen-bar button[data-k=pdf]{border-radius:999px;padding:0 10px}
 #pen-bar button[data-k=close]{border-radius:999px;padding:0 12px}
 #pen-bar i{width:1px;height:22px;background:rgba(255,255,255,.3);margin:0 2px}
 #pen-bar .dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;--ink:#111}
 #pen-bar .hl{width:18px;height:10px;background:#facc15;border-radius:2px}
-@media(max-width:520px){#pen-bar button[data-k=close] span{display:none}}
+@media(max-width:620px){#pen-bar button[data-k=close] span,#pen-bar button[data-k=pdf] span{display:none}}
 @media print{#pen-bar,#pen-canvas{display:none!important}}`;
   document.head.appendChild(css); document.body.append(cv, bar);
   const ctx = cv.getContext("2d");
@@ -83,10 +84,35 @@
     else if (k.startsWith("pen:")) { tool = "pen"; color = k.slice(4); hand = false; }
     else if (k === "hl" || k === "rub") { tool = k; hand = false; }
     else if (k === "undo") { strokes.pop(); draw(); }
+    else if (k === "pdf") { savePdf(); return; }
     else if (k === "clear") { strokes = []; draw(); }
     else if (k === "close") { on = false; strokes = []; draw(); }
     sync();
   });
+  // Save as PDF: the page is printed as ONE tall page the same width as the screen, with the writing laid over it in
+  // an SVG, so it lines up. Chrome and Edge honour the page size; Safari may split it into pages.
+  function savePdf() {
+    const de = document.documentElement, W = Math.max(de.scrollWidth, innerWidth), H = Math.max(de.scrollHeight, document.body.scrollHeight);
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.id = "pen-print"; svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    strokes.forEach(s => {
+      const pl = document.createElementNS(ns, "polyline"), hl = s.tool === "hl";
+      pl.setAttribute("points", (s.pts.length === 1 ? [s.pts[0], [s.pts[0][0] + .1, s.pts[0][1]]] : s.pts).map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "));
+      pl.setAttribute("fill", "none"); pl.setAttribute("stroke-linecap", "round"); pl.setAttribute("stroke-linejoin", "round");
+      pl.setAttribute("stroke", hl ? "#facc15" : (COLS[s.color] || inkCol())); pl.setAttribute("stroke-width", hl ? 18 : 3);
+      if (hl) { pl.setAttribute("opacity", .4); pl.style.mixBlendMode = "multiply"; }
+      svg.appendChild(pl);
+    });
+    const st = document.createElement("style");
+    st.textContent = `@media print{@page{size:${W}px ${H}px;margin:0}html,body{width:${W}px!important;min-height:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{position:relative}header{display:block!important}.btn{display:inline-block!important}.btn.tick{display:inline-flex!important}
+#pen-print{position:absolute;left:0;top:0;z-index:2147483000;pointer-events:none}#pen-bar,#pen-canvas,.pen-open{display:none!important}}
+@media screen{#pen-print{display:none}}`;
+    document.head.appendChild(st); document.body.appendChild(svg);
+    const done = () => { st.remove(); svg.remove(); removeEventListener("afterprint", done); };
+    addEventListener("afterprint", done);
+    setTimeout(() => print(), 50);
+  }
   function open() { on = !on; hand = false; if (!on) { strokes = []; draw(); } size(); sync(); }
   window.penToggle = open;
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn pen-open"; btn.textContent = "✏ Pen"; btn.title = "Write on the page"; btn.addEventListener("click", open);
